@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DREAM DRAMA</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080b12;color:white;
+ font-family:Arial,sans-serif
+}
+header{
+ padding:20px;background:#111827;
+ display:flex;justify-content:space-between;
+ align-items:center
+}
+.logo{font-size:23px;font-weight:bold;color:#f5b942}
+nav a{color:white;text-decoration:none;margin-left:12px}
+.hero{
+ padding:55px 20px;text-align:center;
+ background:linear-gradient(135deg,#251b39,#101827,#080b12)
+}
+.hero h1{font-size:35px;color:#f5b942}
+.hero p{color:#ccc}
+.search{padding:13px;width:90%;max-width:400px;
+ border:0;border-radius:8px;margin-top:15px}
+h2{padding:0 15px;color:#f5b942}
+.grid{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:14px;padding:15px
+}
+.card{
+ background:#171d2b;border-radius:12px;
+ overflow:hidden;padding-bottom:14px
+}
+.poster{
+ height:175px;background:linear-gradient(135deg,#34234d,#152c42);
+ display:flex;align-items:center;justify-content:center;
+ font-size:40px
+}
+.card h3{font-size:15px;padding:0 10px}
+.card a{
+ display:block;background:#e5a92f;color:#111;
+ text-align:center;padding:10px;margin:10px;
+ border-radius:7px;text-decoration:none;font-weight:bold
+}
+footer{text-align:center;padding:30px;color:#aaa}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🎬 DREAM DRAMA</div>
+<nav><a href="#">Home</a><a href="#movies">Movies</a></nav>
+</header>
+
+<section class="hero">
+<h1>YOUR WORLD OF ENTERTAINMENT</h1>
+<p>Discover Movies & Dramas in One Place</p>
+<input class="search" id="search"
+placeholder="Search Movies & Dramas..."
+oninput="filterMovies()">
+</section>
+
+<h2>🔥 Latest Movies & Dramas</h2>
+
+<div class="grid" id="movies">
+
+<div class="card">
+<div class="poster">🎬</div>
+<h3>Sample Drama 01</h3>
+<a href="https://t.me/" target="_blank">WATCH NOW ▶</a>
+</div>
+
+<div class="card">
+<div class="poster">🍿</div>
+<h3>Sample Movie 02</h3>
+<a href="https://t.me/" target="_blank">WATCH NOW ▶</a>
+</div>
+
+</div>
+
+<footer>
+<h3 style="color:#f5b942">DREAM DRAMA</h3>
+<p>Your World of Entertainment ❤️</p>
+<p>© 2026 DREAM DRAMA</p>
+</footer>
+
+<script>
+function filterMovies(){
+ let q=document.getElementById('search').value.toLowerCase();
+ document.querySelectorAll('.card').forEach(card=>{
+ card.style.display=card.innerText.toLowerCase().includes(q)
+ ? 'block':'none';
+ });
+}
+</script>
+
+</body>
+</html>
