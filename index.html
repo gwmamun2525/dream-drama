@@ -248,15 +248,18 @@ function showFeatured(){
  desc.textContent=(d.category||"Entertainment")+
   " • Watch your favourite drama on DREAM DRAMA.";
 
- const btn=document.createElement("a");
- btn.className="hero-btn";
- btn.textContent="DOWNLOAD ⬇️";
- btn.href=d.telegram_url||"#";
- btn.target="_blank";
- btn.rel="noopener noreferrer";
+ 
+const btn=document.createElement("a");
+btn.className="hero-btn";
+btn.textContent="DOWNLOAD ⬇️";
 
- box.append(tag,title,desc,btn);
+btn.href=d.telegram_url || "https://t.me/hamster_Updeted_2024";
+btn.target="_blank";
+btn.rel="noopener noreferrer";
+
+box.append(tag,title,desc,btn);
 }
+
 
 function createCategories(){
  const area=document.getElementById("categories");
