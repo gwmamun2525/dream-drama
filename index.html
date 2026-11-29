@@ -4,81 +4,188 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b12">
 <title>DREAM DRAMA | Premium Entertainment</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#090b12;color:white;font-family:Arial,sans-serif}
-header{padding:18px 5%;display:flex;justify-content:space-between;align-items:center;background:#10131d;position:sticky;top:0;z-index:10;border-bottom:1px solid #292d3b}
-.logo{font-size:23px;font-weight:bold;color:#e50914}
-nav a{color:white;text-decoration:none;margin-left:15px;font-size:14px}
-.hero{padding:65px 6%;background:linear-gradient(90deg,#090b12,#171b2b);min-height:260px;display:flex;flex-direction:column;justify-content:center}
-.hero h1{font-size:36px;margin-bottom:12px}
-.hero p{color:#bbb;max-width:450px;line-height:1.6}
-.hero button{margin-top:20px;background:#e50914;color:white;border:0;padding:12px 24px;border-radius:5px;font-weight:bold;width:max-content}
-.search-area{padding:25px 5% 10px}
-.search-area input{width:100%;padding:14px;border:1px solid #333;border-radius:8px;background:#171b27;color:white;font-size:16px}
+:root{--red:#e50914;--bg:#090b12;--panel:#151925}
+body{background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+a{text-decoration:none;color:inherit}
+header{
+ position:sticky;top:0;z-index:100;
+ background:#10131df2;backdrop-filter:blur(12px);
+ padding:17px 5%;display:flex;
+ justify-content:space-between;align-items:center;
+ border-bottom:1px solid #292d3b
+}
+.logo{font-size:23px;font-weight:900;color:var(--red);letter-spacing:1px}
+nav{display:flex;gap:20px}
+nav a{font-size:14px;color:#ddd}
+nav a:hover{color:var(--red)}
+.hero{
+ min-height:390px;position:relative;
+ display:flex;align-items:center;
+ padding:55px 7%;
+ background:linear-gradient(90deg,#090b12 5%,#090b12dd 45%,#090b1260),
+ linear-gradient(0deg,#090b12,transparent),
+ #171b2b center/cover no-repeat;
+ overflow:hidden
+}
+.hero-content{position:relative;z-index:2;max-width:580px}
+.tag{color:#ff424a;font-size:12px;font-weight:bold;letter-spacing:2px}
+.hero h1{font-size:clamp(30px,5vw,52px);margin:15px 0;line-height:1.15}
+.hero p{color:#ccc;line-height:1.7;font-size:15px}
+.hero-btn{
+ display:inline-block;margin-top:23px;
+ background:var(--red);color:white;
+ padding:13px 23px;border-radius:6px;
+ font-weight:bold;font-size:14px
+}
+.hero-btn:hover,.download:hover{background:#b80710}
+.search-area{padding:24px 5% 8px}
+.search-area input{
+ width:100%;padding:15px 18px;
+ border:1px solid #34394a;border-radius:9px;
+ background:#171b27;color:white;font-size:15px;
+ outline:none
+}
+.search-area input:focus{border-color:var(--red)}
 .section{padding:25px 5%}
-.section h2{margin-bottom:20px;font-size:22px}
-.categories{display:flex;gap:10px;overflow-x:auto;padding:5px 0 18px}
-.categories button{flex-shrink:0;background:#202638;color:white;border:1px solid #343d54;padding:10px 17px;border-radius:25px;font-weight:bold;cursor:pointer}
-.categories button.active{background:#e50914;border-color:#e50914}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:18px}
-.card{background:#151925;border-radius:10px;overflow:hidden;transition:.2s;border:1px solid #222a3a}
-.card:hover{transform:translateY(-5px)}
-.card img{width:100%;height:210px;object-fit:cover;display:block;background:#252a37}
-.card h3{font-size:15px;padding:12px 10px 5px;min-height:38px}
-.card .category{font-size:12px;color:#aaa;padding:0 10px 12px}
-.watch{display:block;text-align:center;text-decoration:none;background:#e50914;color:white;padding:11px;font-size:13px;font-weight:bold;margin:0 10px 12px;border-radius:5px}
-.status{text-align:center;color:#aaa;padding:25px}
-footer{text-align:center;padding:25px;color:#777;background:#10131d;margin-top:35px}
-@media(max-width:480px){
-.hero h1{font-size:29px}
-.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.card img{height:190px}
+.section-title{
+ display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:18px
+}
+.section-title h2{font-size:21px}
+.section-title span{color:#999;font-size:12px}
+.categories{
+ display:flex;gap:10px;overflow-x:auto;
+ padding:5px 0 18px;scrollbar-width:none
+}
+.categories::-webkit-scrollbar{display:none}
+.categories button{
+ flex-shrink:0;background:#202638;color:white;
+ border:1px solid #343d54;padding:10px 17px;
+ border-radius:25px;font-weight:bold;cursor:pointer
+}
+.categories button.active{
+ background:var(--red);border-color:var(--red)
+}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+ gap:18px
+}
+.card{
+ background:var(--panel);border-radius:11px;
+ overflow:hidden;border:1px solid #242a39;
+ transition:transform .2s, border-color .2s
+}
+.card:hover{transform:translateY(-5px);border-color:#555}
+.poster-wrap{position:relative;background:#252a37}
+.card img{
+ width:100%;height:225px;object-fit:cover;
+ display:block
+}
+.poster-label{
+ position:absolute;top:9px;left:9px;
+ background:var(--red);padding:5px 8px;
+ border-radius:4px;font-size:10px;font-weight:bold
+}
+.card h3{
+ font-size:14px;padding:12px 10px 5px;
+ line-height:1.4;min-height:43px
+}
+.card .category{
+ font-size:11px;color:#aaa;padding:0 10px 10px
+}
+.download{
+ display:block;text-align:center;
+ background:var(--red);color:white;
+ padding:11px;font-size:12px;font-weight:bold;
+ margin:0 10px 12px;border-radius:5px
+}
+.status{text-align:center;color:#aaa;padding:30px 10px}
+.empty{grid-column:1/-1}
+footer{
+ text-align:center;padding:28px 15px;
+ color:#888;background:#10131d;
+ margin-top:35px;font-size:13px;line-height:2
+}
+@media(max-width:600px){
+ header{padding:15px 4%}
+ .logo{font-size:19px}
+ nav{gap:12px}
+ nav a{font-size:12px}
+ .hero{min-height:330px;padding:40px 6%}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .card img{height:190px}
+ .section{padding:20px 4%}
+ .section-title h2{font-size:19px}
 }
 </style>
 </head>
 
 <body>
+
 <header>
-<div class="logo">DREAM DRAMA</div>
-<nav>
-<a href="#home">Home</a>
-<a href="#dramas">Dramas</a>
-</nav>
+ <div class="logo">DREAM DRAMA</div>
+ <nav>
+  <a href="#home">Home</a>
+  <a href="#categories-section">Categories</a>
+  <a href="#dramas">Dramas</a>
+ </nav>
 </header>
 
 <section class="hero" id="home">
-<h1>Your World of Entertainment</h1>
-<p>Discover your favourite Bangla dramas and movies in one place.</p>
-<button onclick="document.getElementById('dramas').scrollIntoView({behavior:'smooth'})">EXPLORE NOW ▶</button>
+ <div class="hero-content" id="featuredContent">
+  <div class="tag">WELCOME TO DREAM DRAMA</div>
+  <h1>Your World of Entertainment</h1>
+  <p>Discover your favourite dramas and movies in one place.</p>
+  <a href="#dramas" class="hero-btn">EXPLORE NOW ▶</a>
+ </div>
 </section>
 
 <div class="search-area">
-<input id="search" type="search" placeholder="Search your favourite drama...">
+ <input id="search" type="search"
+ placeholder="🔍 Search your favourite drama...">
 </div>
+
+<section class="section" id="categories-section">
+ <div class="section-title">
+  <h2>🎬 Browse Categories</h2>
+ </div>
+ <div class="categories" id="categories">
+  <button class="active" data-category="All">All Dramas</button>
+ </div>
+</section>
 
 <section class="section" id="dramas">
-<h2>🎬 Browse Categories</h2>
-<div class="categories" id="categories">
-<button class="active" data-category="All">All Dramas</button>
-</div>
-
-<h2 style="margin-top:18px">🔥 Latest Dramas</h2>
-<div id="status" class="status">Loading dramas...</div>
-<div id="dramaList" class="grid"></div>
+ <div class="section-title">
+  <h2>🔥 Latest Dramas</h2>
+  <span id="total">Loading...</span>
+ </div>
+ <div id="status" class="status">Loading dramas...</div>
+ <div id="dramaList" class="grid"></div>
 </section>
 
 <footer>
-<p>© 2026 DREAM DRAMA | All Rights Reserved</p>
+ <strong style="color:#e50914;font-size:18px">DREAM DRAMA</strong>
+ <p>Your Favourite Entertainment Destination</p>
+ <p>© 2026 DREAM DRAMA | All Rights Reserved</p>
 </footer>
 
 <script>
-const SUPABASE_URL="https://ttvtynwgallibtwwjsyq.supabase.co";
-const SUPABASE_KEY="sb_publishable_HFoXIAa_n_c3dw2qZPT7Pw_OOwk-XxB";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_URL =
+"https://ttvtynwgallibtwwjsyq.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_HFoXIAa_n_c3dw2qZPT7Pw_OOwk-XxB";
+
+const db=window.supabase.createClient(
+ SUPABASE_URL,SUPABASE_KEY
+);
 
 let dramas=[];
 let selectedCategory="All";
@@ -86,26 +193,78 @@ let selectedCategory="All";
 async function loadDramas(){
  const status=document.getElementById("status");
  const list=document.getElementById("dramaList");
+
  status.textContent="Loading dramas...";
  list.innerHTML="";
 
- const {data,error}=await db.from("dramas")
- .select("id,title,poster_url,telegram_url,category")
- .order("id",{ascending:false});
+ try{
+  const {data,error}=await db
+   .from("dramas")
+   .select("id,title,poster_url,telegram_url,category")
+   .order("id",{ascending:false});
 
- if(error){
-  status.textContent="Could not load dramas: "+error.message;
-  return;
+  if(error)throw error;
+
+  dramas=data||[];
+
+  document.getElementById("total").textContent=
+   dramas.length+" Dramas";
+
+  createCategories();
+  showFeatured();
+  filterDramas();
+
+ }catch(error){
+  status.textContent="Unable to load dramas: "+error.message;
+  document.getElementById("total").textContent="";
+ }
+}
+
+function showFeatured(){
+ const box=document.getElementById("featuredContent");
+ const hero=document.getElementById("home");
+
+ if(!dramas.length)return;
+
+ const d=dramas[0];
+
+ if(d.poster_url){
+  hero.style.backgroundImage=
+   "linear-gradient(90deg,#090b12 5%,#090b12dd 45%,#090b1260),linear-gradient(0deg,#090b12,transparent),url("+JSON.stringify(d.poster_url)+")";
+  hero.style.backgroundPosition="center";
+  hero.style.backgroundSize="cover";
  }
 
- dramas=data||[];
- createCategories();
- filterDramas();
+ box.innerHTML="";
+
+ const tag=document.createElement("div");
+ tag.className="tag";
+ tag.textContent="⭐ FEATURED DRAMA";
+
+ const title=document.createElement("h1");
+ title.textContent=d.title||"Featured Drama";
+
+ const desc=document.createElement("p");
+ desc.textContent=(d.category||"Entertainment")+
+  " • Watch your favourite drama on DREAM DRAMA.";
+
+ const btn=document.createElement("a");
+ btn.className="hero-btn";
+ btn.textContent="DOWNLOAD ⬇️";
+ btn.href=d.telegram_url||"#";
+ btn.target="_blank";
+ btn.rel="noopener noreferrer";
+
+ box.append(tag,title,desc,btn);
 }
 
 function createCategories(){
  const area=document.getElementById("categories");
- const cats=[...new Set(dramas.map(d=>(d.category||"Uncategorized").trim()).filter(Boolean))];
+ const cats=[...new Set(
+  dramas.map(d=>(d.category||"Uncategorized").trim())
+  .filter(Boolean)
+ )];
+
  area.innerHTML="";
 
  const all=document.createElement("button");
@@ -120,36 +279,48 @@ function createCategories(){
   area.appendChild(btn);
  });
 
+ if(selectedCategory!=="All"&&!cats.includes(selectedCategory)){
+  selectedCategory="All";
+ }
+
  area.querySelectorAll("button").forEach(btn=>{
-  btn.classList.toggle("active",btn.dataset.category===selectedCategory);
+  btn.classList.toggle("active",
+   btn.dataset.category===selectedCategory);
+
   btn.onclick=()=>{
    selectedCategory=btn.dataset.category;
-   area.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===btn));
+
+   area.querySelectorAll("button").forEach(b=>{
+    b.classList.toggle("active",b===btn);
+   });
+
    filterDramas();
   };
  });
-
- if(selectedCategory!=="All"&&!cats.includes(selectedCategory)){
-  selectedCategory="All";
-  all.classList.add("active");
- }
 }
 
 function filterDramas(){
- const value=document.getElementById("search").value.toLowerCase().trim();
+ const value=document.getElementById("search")
+  .value.toLowerCase().trim();
+
  const filtered=dramas.filter(d=>{
-  const matchesName=(d.title||"").toLowerCase().includes(value);
-  const matchesCategory=selectedCategory==="All"||
-   (d.category||"Uncategorized").trim()===selectedCategory;
-  return matchesName&&matchesCategory;
+  const name=(d.title||"").toLowerCase();
+  const category=(d.category||"Uncategorized").trim();
+
+  return name.includes(value)&&
+   (selectedCategory==="All"||category===selectedCategory);
  });
+
  showDramas(filtered);
 }
 
 function showDramas(items){
  const list=document.getElementById("dramaList");
  const status=document.getElementById("status");
+
  list.innerHTML="";
+ document.getElementById("total").textContent=
+  items.length+" Results";
 
  if(items.length===0){
   status.textContent="No dramas found.";
@@ -158,38 +329,60 @@ function showDramas(items){
 
  status.textContent="";
 
- items.forEach(drama=>{
-  const card=document.createElement("div");
+ items.forEach((d,index)=>{
+  const card=document.createElement("article");
   card.className="card";
 
+  const wrap=document.createElement("div");
+  wrap.className="poster-wrap";
+
   const img=document.createElement("img");
-  img.src=drama.poster_url||"";
-  img.alt=drama.title||"Drama Poster";
+  img.src=d.poster_url||"";
+  img.alt=d.title||"Drama Poster";
   img.loading="lazy";
-  img.onerror=()=>{img.removeAttribute("src");img.alt="Poster unavailable";};
+
+  img.onerror=()=>{
+   img.removeAttribute("src");
+   img.style.height="225px";
+   img.alt="Poster unavailable";
+  };
+
+  const label=document.createElement("span");
+  label.className="poster-label";
+  label.textContent=index===0&&selectedCategory==="All"?"LATEST":"DRAMA";
 
   const title=document.createElement("h3");
-  title.textContent=drama.title||"Untitled Drama";
+  title.textContent=d.title||"Untitled Drama";
 
   const category=document.createElement("div");
   category.className="category";
-  category.textContent=drama.category||"Uncategorized";
+  category.textContent=d.category||"Uncategorized";
 
   const link=document.createElement("a");
-  link.className="watch";
+  link.className="download";
   link.textContent="DOWNLOAD ⬇️";
-  link.href=drama.telegram_url||"#";
+  link.href=d.telegram_url||"#";
   link.target="_blank";
   link.rel="noopener noreferrer";
 
-  card.append(img,title,category,link);
+  if(!d.telegram_url){
+   link.addEventListener("click",e=>{
+    e.preventDefault();
+    alert("Download link is not available.");
+   });
+  }
+
+  wrap.append(img,label);
+  card.append(wrap,title,category,link);
   list.appendChild(card);
  });
 }
 
-document.getElementById("search").addEventListener("input",filterDramas);
+document.getElementById("search")
+ .addEventListener("input",filterDramas);
 
 loadDramas();
 </script>
+
 </body>
 </html>
