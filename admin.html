@@ -1,1 +1,158 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DREAM DRAMA Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{margin:0;background:#090d18;color:white;font-family:Arial;padding:20px}
+.box{max-width:500px;margin:25px auto;background:#151c2e;padding:22px;border-radius:15px}
+h2{color:#00e5ff;text-align:center}
+input,button{box-sizing:border-box;width:100%;padding:13px;margin:8px 0;border:0;border-radius:8px}
+input{background:#263149;color:white}
+button{background:#00bcd4;color:#000;font-weight:bold}
+.item{background:#263149;padding:12px;margin:12px 0;border-radius:9px;overflow-wrap:anywhere}
+.item button{width:48%}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>🎬 DREAM DRAMA ADMIN</h2>
+
+<div id="login">
+<h3>Admin Login</h3>
+<input id="email" type="email" placeholder="Admin Gmail">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">LOGIN</button>
+<p id="msg"></p>
+</div>
+
+<div id="panel" class="hidden">
+<h3>Add / Edit Drama</h3>
+<input id="title" placeholder="Drama Name">
+<input id="poster" placeholder="Poster Image URL">
+<input id="telegram" placeholder="Telegram Link">
+<button onclick="saveDrama()">SAVE DRAMA</button>
+<button onclick="logout()">LOGOUT</button>
+<h3>Drama List</h3>
+<div id="list"></div>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://ttvtynwgallibtwwjsyq.supabase.co";
+const SUPABASE_KEY = "sb_publishable_HFoXIAa_n_c3dw2qZPT7Pw_OOwk-XxB";
+
+const db = window.supabase.createClient(
+SUPABASE_URL, SUPABASE_KEY
+);
+
+let editingId = null;
+
+async function login(){
+ const {error} = await db.auth.signInWithPassword({
+  email:document.getElementById("email").value,
+  password:document.getElementById("password").value
+ });
+ document.getElementById("msg").textContent =
+ error ? error.message : "Login successful!";
+ if(!error) await checkLogin();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ await checkLogin();
+}
+
+async function checkLogin(){
+ const {data:{session}} = await db.auth.getSession();
+ document.getElementById("login").classList.toggle("hidden",!!session);
+ document.getElementById("panel").classList.toggle("hidden",!session);
+ if(session) loadDramas();
+}
+
+async function saveDrama(){
+ const title=document.getElementById("title").value.trim();
+ const poster_url=document.getElementById("poster").value.trim();
+ const telegram_url=document.getElementById("telegram").value.trim();
+
+ if(!title || !telegram_url){
+  alert("Drama Name and Telegram Link required!");
+  return;
+ }
+
+ let result;
+ if(editingId){
+  result=await db.from("dramas").update({
+   title,poster_url,telegram_url
+  }).eq("id",editingId);
+ }else{
+  result=await db.from("dramas").insert({
+   title,poster_url,telegram_url
+  });
+ }
+
+ if(result.error){alert(result.error.message);return;}
+
+ alert("Drama Saved!");
+ editingId=null;
+ document.getElementById("title").value="";
+ document.getElementById("poster").value="";
+ document.getElementById("telegram").value="";
+ loadDramas();
+}
+
+async function loadDramas(){
+ const {data,error}=await db.from("dramas")
+ .select("*").order("id",{ascending:false});
+
+ const list=document.getElementById("list");
+ list.replaceChildren();
+
+ if(error){list.textContent=error.message;return;}
+
+ data.forEach(d=>{
+  const item=document.createElement("div");
+  item.className="item";
+
+  const name=document.createElement("b");
+  name.textContent=d.title;
+
+  const link=document.createElement("p");
+  link.textContent=d.telegram_url;
+
+  const edit=document.createElement("button");
+  edit.textContent="EDIT";
+  edit.onclick=()=>{
+   editingId=d.id;
+   document.getElementById("title").value=d.title;
+   document.getElementById("poster").value=d.poster_url||"";
+   document.getElementById("telegram").value=d.telegram_url;
+   window.scrollTo(0,0);
+  };
+
+  const del=document.createElement("button");
+  del.textContent="DELETE";
+  del.onclick=()=>deleteDrama(d.id);
+
+  item.append(name,link,edit,del);
+  list.append(item);
+ });
+}
+
+async function deleteDrama(id){
+ if(!confirm("Delete this drama?"))return;
+ const {error}=await db.from("dramas").delete().eq("id",id);
+ if(error){alert(error.message);return;}
+ loadDramas();
+}
+
+db.auth.onAuthStateChange(()=>checkLogin());
+checkLogin();
+</script>
+</body>
+</html>
+
