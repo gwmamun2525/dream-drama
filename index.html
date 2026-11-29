@@ -1,103 +1,122 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DREAM DRAMA</title>
+<title>DREAM DRAMA - Watch Movies & Dramas</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#080b12;color:white;
- font-family:Arial,sans-serif
-}
-header{
- padding:20px;background:#111827;
- display:flex;justify-content:space-between;
- align-items:center
-}
-.logo{font-size:23px;font-weight:bold;color:#f5b942}
-nav a{color:white;text-decoration:none;margin-left:12px}
-.hero{
- padding:55px 20px;text-align:center;
- background:linear-gradient(135deg,#251b39,#101827,#080b12)
-}
-.hero h1{font-size:35px;color:#f5b942}
-.hero p{color:#ccc}
-.search{padding:13px;width:90%;max-width:400px;
- border:0;border-radius:8px;margin-top:15px}
-h2{padding:0 15px;color:#f5b942}
-.grid{
- display:grid;grid-template-columns:repeat(2,1fr);
- gap:14px;padding:15px
-}
-.card{
- background:#171d2b;border-radius:12px;
- overflow:hidden;padding-bottom:14px
-}
-.poster{
- height:175px;background:linear-gradient(135deg,#34234d,#152c42);
- display:flex;align-items:center;justify-content:center;
- font-size:40px
-}
-.card h3{font-size:15px;padding:0 10px}
-.card a{
- display:block;background:#e5a92f;color:#111;
- text-align:center;padding:10px;margin:10px;
- border-radius:7px;text-decoration:none;font-weight:bold
-}
-footer{text-align:center;padding:30px;color:#aaa}
+body{margin:0;background:#080b14;color:white;font-family:Arial,sans-serif}
+header{background:#111a2b;padding:20px;text-align:center}
+header h1{color:#00e5ff;margin:5px}
+header p{color:#bbb}
+nav{display:flex;justify-content:center;gap:25px;padding:15px;background:#172238}
+nav a{color:white;text-decoration:none;font-weight:bold}
+.hero{padding:40px 20px;text-align:center;background:linear-gradient(120deg,#14213d,#111)}
+.hero h2{font-size:30px;color:#00e5ff}
+.search{width:90%;max-width:500px;padding:14px;border-radius:25px;border:0;margin-top:15px}
+.section{padding:20px}
+.section h2{border-left:4px solid #00e5ff;padding-left:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:16px}
+.card{background:#151f33;padding:10px;border-radius:12px;overflow:hidden}
+.card img{width:100%;height:220px;object-fit:cover;border-radius:9px}
+.card h3{font-size:15px;min-height:35px}
+.watch{display:block;text-align:center;background:#00c9df;color:#000;padding:12px;border-radius:7px;text-decoration:none;font-weight:bold}
+footer{text-align:center;padding:25px;background:#111a2b;color:#aaa}
 </style>
 </head>
 <body>
 
 <header>
-<div class="logo">🎬 DREAM DRAMA</div>
-<nav><a href="#">Home</a><a href="#movies">Movies</a></nav>
+<h1>🎬 DREAM DRAMA</h1>
+<p>Your Favourite Movies & Dramas</p>
 </header>
 
-<section class="hero">
-<h1>YOUR WORLD OF ENTERTAINMENT</h1>
-<p>Discover Movies & Dramas in One Place</p>
-<input class="search" id="search"
-placeholder="Search Movies & Dramas..."
-oninput="filterMovies()">
+<nav>
+<a href="#">HOME</a>
+<a href="#movies">MOVIES</a>
+<a href="#dramas">DRAMAS</a>
+</nav>
+
+<div class="hero">
+<h2>Welcome to DREAM DRAMA</h2>
+<p>Watch Your Favourite Entertainment</p>
+<input class="search" id="search" placeholder="Search Movies & Dramas..." oninput="filterDramas()">
+</div>
+
+<section class="section" id="dramas">
+<h2>🔥 Latest Movies & Dramas</h2>
+<div class="grid" id="dramaList">Loading...</div>
 </section>
 
-<h2>🔥 Latest Movies & Dramas</h2>
-
-<div class="grid" id="movies">
-
-
-<div class="card">
-<div class="poster">🎬</div>
-<h3>DREAM DRAMA 01</h3>
-<a href="https://t.me/hamster_Updeted_2024/274" target="_blank">WATCH NOW ▶</a>
-</div>
-
-<div class="card">
-<div class="poster">🍿</div>
-<h3>DREAM DRAMA 02</h3>
-<a href="https://t.me/" target="_blank">WATCH NOW ▶</a>
-</div>
- 
-</div>
-
 <footer>
-<h3 style="color:#f5b942">DREAM DRAMA</h3>
-<p>Your World of Entertainment ❤️</p>
-<p>© 2026 DREAM DRAMA</p>
+<h3>DREAM DRAMA</h3>
+<p>Enjoy Your Entertainment ❤️</p>
 </footer>
 
 <script>
-function filterMovies(){
- let q=document.getElementById('search').value.toLowerCase();
- document.querySelectorAll('.card').forEach(card=>{
- card.style.display=card.innerText.toLowerCase().includes(q)
- ? 'block':'none';
- });
-}
-</script>
+const db = window.supabase.createClient(
+"https://ttvtynwgallibtwwjsyq.supabase.co",
+"sb_publishable_HFoXIAa_n_c3dw2qZPT7Pw_OOwk-XxB"
+);
 
+let dramas=[];
+
+async function loadDramas(){
+const list=document.getElementById("dramaList");
+list.textContent="Loading...";
+
+const {data,error}=await db.from("dramas")
+.select("id,title,poster_url,telegram_url")
+.order("id",{ascending:false});
+
+if(error){
+list.textContent="Unable to load dramas: "+error.message;
+return;
+}
+
+dramas=data||[];
+filterDramas();
+}
+
+function filterDramas(){
+const search=document.getElementById("search").value.toLowerCase();
+const list=document.getElementById("dramaList");
+list.replaceChildren();
+
+const filtered=dramas.filter(d=>d.title.toLowerCase().includes(search));
+
+if(!filtered.length){
+list.textContent="No dramas found.";
+return;
+}
+
+filtered.forEach(d=>{
+const card=document.createElement("div");
+card.className="card";
+
+const img=document.createElement("img");
+img.src=d.poster_url||"https://placehold.co/300x420?text=DREAM+DRAMA";
+img.alt=d.title;
+
+const title=document.createElement("h3");
+title.textContent=d.title;
+
+const link=document.createElement("a");
+link.className="watch";
+link.textContent="WATCH NOW ▶";
+link.href=d.telegram_url;
+link.target="_blank";
+link.rel="noopener noreferrer";
+
+card.append(img,title,link);
+list.append(card);
+});
+}
+
+loadDramas();
+</script>
 </body>
 </html>
