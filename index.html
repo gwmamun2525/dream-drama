@@ -1,122 +1,163 @@
 
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DREAM DRAMA - Watch Movies & Dramas</title>
+<title>DREAM DRAMA | Watch Your Favourite Drama</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#080b14;color:white;font-family:Arial,sans-serif}
-header{background:#111a2b;padding:20px;text-align:center}
-header h1{color:#00e5ff;margin:5px}
-header p{color:#bbb}
-nav{display:flex;justify-content:center;gap:25px;padding:15px;background:#172238}
-nav a{color:white;text-decoration:none;font-weight:bold}
-.hero{padding:40px 20px;text-align:center;background:linear-gradient(120deg,#14213d,#111)}
-.hero h2{font-size:30px;color:#00e5ff}
-.search{width:90%;max-width:500px;padding:14px;border-radius:25px;border:0;margin-top:15px}
-.section{padding:20px}
-.section h2{border-left:4px solid #00e5ff;padding-left:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:16px}
-.card{background:#151f33;padding:10px;border-radius:12px;overflow:hidden}
-.card img{width:100%;height:220px;object-fit:cover;border-radius:9px}
-.card h3{font-size:15px;min-height:35px}
-.watch{display:block;text-align:center;background:#00c9df;color:#000;padding:12px;border-radius:7px;text-decoration:none;font-weight:bold}
-footer{text-align:center;padding:25px;background:#111a2b;color:#aaa}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#090b12;color:white;font-family:Arial,sans-serif}
+header{padding:18px 5%;display:flex;justify-content:space-between;
+align-items:center;background:#10131d;position:sticky;top:0;z-index:10}
+.logo{font-size:23px;font-weight:bold;color:#e50914}
+nav a{color:white;text-decoration:none;margin-left:15px;font-size:14px}
+.hero{padding:65px 6%;background:linear-gradient(90deg,#090b12,#171b2b);
+min-height:260px;display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:36px;margin-bottom:12px}
+.hero p{color:#bbb;max-width:450px;line-height:1.6}
+.hero button{margin-top:20px;background:#e50914;color:white;border:0;
+padding:12px 24px;border-radius:5px;font-weight:bold;width:max-content}
+.search-area{padding:25px 5% 10px}
+.search-area input{width:100%;padding:14px;border:1px solid #333;
+border-radius:8px;background:#171b27;color:white;font-size:16px}
+.section{padding:25px 5%}
+.section h2{margin-bottom:20px;font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:18px}
+.card{background:#151925;border-radius:10px;overflow:hidden;
+transition:.2s}
+.card:hover{transform:translateY(-5px)}
+.card img{width:100%;height:210px;object-fit:cover;display:block;background:#252a37}
+.card h3{font-size:15px;padding:12px 10px;min-height:48px}
+.watch{display:block;text-align:center;text-decoration:none;
+background:#e50914;color:white;padding:11px;font-size:13px;
+font-weight:bold;margin:0 10px 12px;border-radius:5px}
+.status{text-align:center;color:#aaa;padding:25px}
+footer{text-align:center;padding:25px;color:#777;background:#10131d;margin-top:35px}
+@media(max-width:480px){
+.hero h1{font-size:29px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card img{height:190px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>🎬 DREAM DRAMA</h1>
-<p>Your Favourite Movies & Dramas</p>
+  <div class="logo">DREAM DRAMA</div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#dramas">Dramas</a>
+  </nav>
 </header>
 
-<nav>
-<a href="#">HOME</a>
-<a href="#movies">MOVIES</a>
-<a href="#dramas">DRAMAS</a>
-</nav>
+<section class="hero" id="home">
+  <h1>Your World of Entertainment</h1>
+  <p>Discover your favourite Bangla dramas and movies in one place.</p>
+  <button onclick="document.getElementById('dramas').scrollIntoView({behavior:'smooth'})">
+    EXPLORE NOW ▶
+  </button>
+</section>
 
-<div class="hero">
-<h2>Welcome to DREAM DRAMA</h2>
-<p>Watch Your Favourite Entertainment</p>
-<input class="search" id="search" placeholder="Search Movies & Dramas..." oninput="filterDramas()">
+<div class="search-area">
+  <input id="search" type="search" placeholder="Search your favourite drama...">
 </div>
 
 <section class="section" id="dramas">
-<h2>🔥 Latest Movies & Dramas</h2>
-<div class="grid" id="dramaList">Loading...</div>
+  <h2>🔥 Latest Dramas</h2>
+  <div id="status" class="status">Loading dramas...</div>
+  <div id="dramaList" class="grid"></div>
 </section>
 
 <footer>
-<h3>DREAM DRAMA</h3>
-<p>Enjoy Your Entertainment ❤️</p>
+  <p>© 2026 DREAM DRAMA | All Rights Reserved</p>
 </footer>
 
 <script>
-const db = window.supabase.createClient(
-"https://ttvtynwgallibtwwjsyq.supabase.co",
-"sb_publishable_HFoXIAa_n_c3dw2qZPT7Pw_OOwk-XxB"
-);
+const SUPABASE_URL = "https://ttvtynwgallibtwwjsyq.supabase.co";
+const SUPABASE_KEY = "sb_publishable_HFoXIAa_n_c3dw2qZPT7Pw_OOwk-XxB";
 
-let dramas=[];
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let dramas = [];
 
 async function loadDramas(){
-const list=document.getElementById("dramaList");
-list.textContent="Loading...";
+  const status = document.getElementById("status");
+  const list = document.getElementById("dramaList");
 
-const {data,error}=await db.from("dramas")
-.select("id,title,poster_url,telegram_url")
-.order("id",{ascending:false});
+  status.textContent = "Loading dramas...";
+  list.innerHTML = "";
 
-if(error){
-list.textContent="Unable to load dramas: "+error.message;
-return;
+  const {data, error} = await db
+    .from("dramas")
+    .select("id,title,poster_url,telegram_url")
+    .order("id", {ascending:false});
+
+  if(error){
+    status.textContent = "Could not load dramas. Please try again.";
+    console.error(error);
+    return;
+  }
+
+  dramas = data || [];
+  showDramas(dramas);
 }
 
-dramas=data||[];
-filterDramas();
+function showDramas(items){
+  const list = document.getElementById("dramaList");
+  const status = document.getElementById("status");
+
+  list.innerHTML = "";
+
+  if(items.length === 0){
+    status.textContent = "No dramas found.";
+    return;
+  }
+
+  status.textContent = "";
+
+  items.forEach(drama => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const img = document.createElement("img");
+    img.src = drama.poster_url || "";
+    img.alt = drama.title || "Drama Poster";
+    img.loading = "lazy";
+    img.onerror = () => {
+      img.removeAttribute("src");
+      img.alt = "Poster unavailable";
+    };
+
+    const title = document.createElement("h3");
+    title.textContent = drama.title || "Untitled Drama";
+
+    const link = document.createElement("a");
+    link.className = "watch";
+    link.textContent = "WATCH NOW ▶";
+    link.href = drama.telegram_url || "#";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    card.appendChild(img);
+    card.appendChild(title);
+    card.appendChild(link);
+    list.appendChild(card);
+  });
 }
 
-function filterDramas(){
-const search=document.getElementById("search").value.toLowerCase();
-const list=document.getElementById("dramaList");
-list.replaceChildren();
-
-const filtered=dramas.filter(d=>d.title.toLowerCase().includes(search));
-
-if(!filtered.length){
-list.textContent="No dramas found.";
-return;
-}
-
-filtered.forEach(d=>{
-const card=document.createElement("div");
-card.className="card";
-
-const img=document.createElement("img");
-img.src=d.poster_url||"https://placehold.co/300x420?text=DREAM+DRAMA";
-img.alt=d.title;
-
-const title=document.createElement("h3");
-title.textContent=d.title;
-
-const link=document.createElement("a");
-link.className="watch";
-link.textContent="WATCH NOW ▶";
-link.href=d.telegram_url;
-link.target="_blank";
-link.rel="noopener noreferrer";
-
-card.append(img,title,link);
-list.append(card);
+document.getElementById("search").addEventListener("input", function(){
+  const value = this.value.toLowerCase();
+  showDramas(dramas.filter(d =>
+    (d.title || "").toLowerCase().includes(value)
+  ));
 });
-}
 
 loadDramas();
 </script>
+
 </body>
 </html>
