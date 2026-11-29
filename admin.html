@@ -33,15 +33,15 @@ button{background:#00bcd4;color:#000;font-weight:bold}
 <div id="panel" class="hidden">
 <h3>Add / Edit Drama</h3>
 <input id="title" placeholder="Drama Name">
+<input id="category" placeholder="Drama Category">
 <input id="poster" placeholder="Poster Image URL">
-<input id="telegram" placeholder="Telegram Link">
+<input id="category" placeholder="Drama Category">
 <button onclick="saveDrama()">SAVE DRAMA</button>
 <button onclick="logout()">LOGOUT</button>
 <h3>Drama List</h3>
 <div id="list"></div>
 </div>
-</div>
-
+</div>4
 <script>
 const SUPABASE_URL = "https://ttvtynwgallibtwwjsyq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_HFoXIAa_n_c3dw2qZPT7Pw_OOwk-XxB";
@@ -75,74 +75,90 @@ async function checkLogin(){
 }
 
 async function saveDrama(){
- const title=document.getElementById("title").value.trim();
- const poster_url=document.getElementById("poster").value.trim();
- const telegram_url=document.getElementById("telegram").value.trim();
+  const title = document.getElementById("title").value.trim();
+  const poster_url = document.getElementById("poster").value.trim();
+  const telegram_url = document.getElementById("telegram").value.trim();
+  const category = document.getElementById("category").value.trim() || "Uncategorized";
 
- if(!title || !telegram_url){
-  alert("Drama Name and Telegram Link required!");
-  return;
- }
+  if(!title || !telegram_url){
+    alert("Drama Name and Telegram Link required!");
+    return;
+  }
 
- let result;
- if(editingId){
-  result=await db.from("dramas").update({
-   title,poster_url,telegram_url
-  }).eq("id",editingId);
- }else{
-  result=await db.from("dramas").insert({
-   title,poster_url,telegram_url
-  });
- }
+  let result;
 
- if(result.error){alert(result.error.message);return;}
+  if(editingId){
+    result = await db.from("dramas").update({
+      title, poster_url, telegram_url, category
+    }).eq("id", editingId);
+  }else{
+    result = await db.from("dramas").insert({
+      title, poster_url, telegram_url, category
+    });
+  }
 
- alert("Drama Saved!");
- editingId=null;
- document.getElementById("title").value="";
- document.getElementById("poster").value="";
- document.getElementById("telegram").value="";
- loadDramas();
+  if(result.error){
+    alert(result.error.message);
+    return;
+  }
+
+  alert("Drama Saved Successfully!");
+  editingId = null;
+
+  document.getElementById("title").value = "";
+  document.getElementById("poster").value = "";
+  document.getElementById("telegram").value = "";
+  document.getElementById("category").value = "";
+
+  await loadDramas();
 }
 
 async function loadDramas(){
- const {data,error}=await db.from("dramas")
- .select("*").order("id",{ascending:false});
+  const {data,error} = await db.from("dramas")
+    .select("*")
+    .order("id",{ascending:false});
 
- const list=document.getElementById("list");
- list.replaceChildren();
+  const list = document.getElementById("list");
+  list.replaceChildren();
 
- if(error){list.textContent=error.message;return;}
+  if(error){
+    list.textContent = error.message;
+    return;
+  }
 
- data.forEach(d=>{
-  const item=document.createElement("div");
-  item.className="item";
+  data.forEach(d=>{
+    const item = document.createElement("div");
+    item.className = "item";
 
-  const name=document.createElement("b");
-  name.textContent=d.title;
+    const name = document.createElement("b");
+    name.textContent = d.title;
 
-  const link=document.createElement("p");
-  link.textContent=d.telegram_url;
+    const cat = document.createElement("p");
+    cat.textContent = "Category: " + (d.category || "Uncategorized");
 
-  const edit=document.createElement("button");
-  edit.textContent="EDIT";
-  edit.onclick=()=>{
-   editingId=d.id;
-   document.getElementById("title").value=d.title;
-   document.getElementById("poster").value=d.poster_url||"";
-   document.getElementById("telegram").value=d.telegram_url;
-   window.scrollTo(0,0);
-  };
+    const link = document.createElement("p");
+    link.textContent = d.telegram_url;
 
-  const del=document.createElement("button");
-  del.textContent="DELETE";
-  del.onclick=()=>deleteDrama(d.id);
+    const edit = document.createElement("button");
+    edit.textContent = "EDIT";
+    edit.onclick = ()=>{
+      editingId = d.id;
+      document.getElementById("title").value = d.title;
+      document.getElementById("poster").value = d.poster_url || "";
+      document.getElementById("telegram").value = d.telegram_url;
+      document.getElementById("category").value = d.category || "";
+      window.scrollTo(0,0);
+    };
 
-  item.append(name,link,edit,del);
-  list.append(item);
- });
+    const del = document.createElement("button");
+    del.textContent = "DELETE";
+    del.onclick = ()=>deleteDrama(d.id);
+
+    item.append(name,cat,link,edit,del);
+    list.append(item);
+  });
 }
-
+ 
 async function deleteDrama(id){
  if(!confirm("Delete this drama?"))return;
  const {error}=await db.from("dramas").delete().eq("id",id);
