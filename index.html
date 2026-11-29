@@ -4,36 +4,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DREAM DRAMA | Watch Your Favourite Drama</title>
+<title>DREAM DRAMA | Premium Entertainment</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#090b12;color:white;font-family:Arial,sans-serif}
-header{padding:18px 5%;display:flex;justify-content:space-between;
-align-items:center;background:#10131d;position:sticky;top:0;z-index:10}
+header{padding:18px 5%;display:flex;justify-content:space-between;align-items:center;background:#10131d;position:sticky;top:0;z-index:10;border-bottom:1px solid #292d3b}
 .logo{font-size:23px;font-weight:bold;color:#e50914}
 nav a{color:white;text-decoration:none;margin-left:15px;font-size:14px}
-.hero{padding:65px 6%;background:linear-gradient(90deg,#090b12,#171b2b);
-min-height:260px;display:flex;flex-direction:column;justify-content:center}
+.hero{padding:65px 6%;background:linear-gradient(90deg,#090b12,#171b2b);min-height:260px;display:flex;flex-direction:column;justify-content:center}
 .hero h1{font-size:36px;margin-bottom:12px}
 .hero p{color:#bbb;max-width:450px;line-height:1.6}
-.hero button{margin-top:20px;background:#e50914;color:white;border:0;
-padding:12px 24px;border-radius:5px;font-weight:bold;width:max-content}
+.hero button{margin-top:20px;background:#e50914;color:white;border:0;padding:12px 24px;border-radius:5px;font-weight:bold;width:max-content}
 .search-area{padding:25px 5% 10px}
-.search-area input{width:100%;padding:14px;border:1px solid #333;
-border-radius:8px;background:#171b27;color:white;font-size:16px}
+.search-area input{width:100%;padding:14px;border:1px solid #333;border-radius:8px;background:#171b27;color:white;font-size:16px}
 .section{padding:25px 5%}
 .section h2{margin-bottom:20px;font-size:22px}
+.categories{display:flex;gap:10px;overflow-x:auto;padding:5px 0 18px}
+.categories button{flex-shrink:0;background:#202638;color:white;border:1px solid #343d54;padding:10px 17px;border-radius:25px;font-weight:bold;cursor:pointer}
+.categories button.active{background:#e50914;border-color:#e50914}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:18px}
-.card{background:#151925;border-radius:10px;overflow:hidden;
-transition:.2s}
+.card{background:#151925;border-radius:10px;overflow:hidden;transition:.2s;border:1px solid #222a3a}
 .card:hover{transform:translateY(-5px)}
 .card img{width:100%;height:210px;object-fit:cover;display:block;background:#252a37}
-.card h3{font-size:15px;padding:12px 10px;min-height:48px}
-.watch{display:block;text-align:center;text-decoration:none;
-background:#e50914;color:white;padding:11px;font-size:13px;
-font-weight:bold;margin:0 10px 12px;border-radius:5px}
+.card h3{font-size:15px;padding:12px 10px 5px;min-height:38px}
+.card .category{font-size:12px;color:#aaa;padding:0 10px 12px}
+.watch{display:block;text-align:center;text-decoration:none;background:#e50914;color:white;padding:11px;font-size:13px;font-weight:bold;margin:0 10px 12px;border-radius:5px}
 .status{text-align:center;color:#aaa;padding:25px}
 footer{text-align:center;padding:25px;color:#777;background:#10131d;margin-top:35px}
 @media(max-width:480px){
@@ -45,119 +42,154 @@ footer{text-align:center;padding:25px;color:#777;background:#10131d;margin-top:3
 </head>
 
 <body>
-
 <header>
-  <div class="logo">DREAM DRAMA</div>
-  <nav>
-    <a href="#home">Home</a>
-    <a href="#dramas">Dramas</a>
-  </nav>
+<div class="logo">DREAM DRAMA</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#dramas">Dramas</a>
+</nav>
 </header>
 
 <section class="hero" id="home">
-  <h1>Your World of Entertainment</h1>
-  <p>Discover your favourite Bangla dramas and movies in one place.</p>
-  <button onclick="document.getElementById('dramas').scrollIntoView({behavior:'smooth'})">
-    EXPLORE NOW ▶
-  </button>
+<h1>Your World of Entertainment</h1>
+<p>Discover your favourite Bangla dramas and movies in one place.</p>
+<button onclick="document.getElementById('dramas').scrollIntoView({behavior:'smooth'})">EXPLORE NOW ▶</button>
 </section>
 
 <div class="search-area">
-  <input id="search" type="search" placeholder="Search your favourite drama...">
+<input id="search" type="search" placeholder="Search your favourite drama...">
 </div>
 
 <section class="section" id="dramas">
-  <h2>🔥 Latest Dramas</h2>
-  <div id="status" class="status">Loading dramas...</div>
-  <div id="dramaList" class="grid"></div>
+<h2>🎬 Browse Categories</h2>
+<div class="categories" id="categories">
+<button class="active" data-category="All">All Dramas</button>
+</div>
+
+<h2 style="margin-top:18px">🔥 Latest Dramas</h2>
+<div id="status" class="status">Loading dramas...</div>
+<div id="dramaList" class="grid"></div>
 </section>
 
 <footer>
-  <p>© 2026 DREAM DRAMA | All Rights Reserved</p>
+<p>© 2026 DREAM DRAMA | All Rights Reserved</p>
 </footer>
 
 <script>
-const SUPABASE_URL = "https://ttvtynwgallibtwwjsyq.supabase.co";
-const SUPABASE_KEY = "sb_publishable_HFoXIAa_n_c3dw2qZPT7Pw_OOwk-XxB";
+const SUPABASE_URL="https://ttvtynwgallibtwwjsyq.supabase.co";
+const SUPABASE_KEY="sb_publishable_HFoXIAa_n_c3dw2qZPT7Pw_OOwk-XxB";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-let dramas = [];
+let dramas=[];
+let selectedCategory="All";
 
 async function loadDramas(){
-  const status = document.getElementById("status");
-  const list = document.getElementById("dramaList");
+ const status=document.getElementById("status");
+ const list=document.getElementById("dramaList");
+ status.textContent="Loading dramas...";
+ list.innerHTML="";
 
-  status.textContent = "Loading dramas...";
-  list.innerHTML = "";
+ const {data,error}=await db.from("dramas")
+ .select("id,title,poster_url,telegram_url,category")
+ .order("id",{ascending:false});
 
-  const {data, error} = await db
-    .from("dramas")
-    .select("id,title,poster_url,telegram_url")
-    .order("id", {ascending:false});
+ if(error){
+  status.textContent="Could not load dramas: "+error.message;
+  return;
+ }
 
-  if(error){
-    status.textContent = "Could not load dramas. Please try again.";
-    console.error(error);
-    return;
-  }
+ dramas=data||[];
+ createCategories();
+ filterDramas();
+}
 
-  dramas = data || [];
-  showDramas(dramas);
+function createCategories(){
+ const area=document.getElementById("categories");
+ const cats=[...new Set(dramas.map(d=>(d.category||"Uncategorized").trim()).filter(Boolean))];
+ area.innerHTML="";
+
+ const all=document.createElement("button");
+ all.textContent="All Dramas";
+ all.dataset.category="All";
+ area.appendChild(all);
+
+ cats.forEach(cat=>{
+  const btn=document.createElement("button");
+  btn.textContent=cat;
+  btn.dataset.category=cat;
+  area.appendChild(btn);
+ });
+
+ area.querySelectorAll("button").forEach(btn=>{
+  btn.classList.toggle("active",btn.dataset.category===selectedCategory);
+  btn.onclick=()=>{
+   selectedCategory=btn.dataset.category;
+   area.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===btn));
+   filterDramas();
+  };
+ });
+
+ if(selectedCategory!=="All"&&!cats.includes(selectedCategory)){
+  selectedCategory="All";
+  all.classList.add("active");
+ }
+}
+
+function filterDramas(){
+ const value=document.getElementById("search").value.toLowerCase().trim();
+ const filtered=dramas.filter(d=>{
+  const matchesName=(d.title||"").toLowerCase().includes(value);
+  const matchesCategory=selectedCategory==="All"||
+   (d.category||"Uncategorized").trim()===selectedCategory;
+  return matchesName&&matchesCategory;
+ });
+ showDramas(filtered);
 }
 
 function showDramas(items){
-  const list = document.getElementById("dramaList");
-  const status = document.getElementById("status");
+ const list=document.getElementById("dramaList");
+ const status=document.getElementById("status");
+ list.innerHTML="";
 
-  list.innerHTML = "";
+ if(items.length===0){
+  status.textContent="No dramas found.";
+  return;
+ }
 
-  if(items.length === 0){
-    status.textContent = "No dramas found.";
-    return;
-  }
+ status.textContent="";
 
-  status.textContent = "";
+ items.forEach(drama=>{
+  const card=document.createElement("div");
+  card.className="card";
 
-  items.forEach(drama => {
-    const card = document.createElement("div");
-    card.className = "card";
+  const img=document.createElement("img");
+  img.src=drama.poster_url||"";
+  img.alt=drama.title||"Drama Poster";
+  img.loading="lazy";
+  img.onerror=()=>{img.removeAttribute("src");img.alt="Poster unavailable";};
 
-    const img = document.createElement("img");
-    img.src = drama.poster_url || "";
-    img.alt = drama.title || "Drama Poster";
-    img.loading = "lazy";
-    img.onerror = () => {
-      img.removeAttribute("src");
-      img.alt = "Poster unavailable";
-    };
+  const title=document.createElement("h3");
+  title.textContent=drama.title||"Untitled Drama";
 
-    const title = document.createElement("h3");
-    title.textContent = drama.title || "Untitled Drama";
+  const category=document.createElement("div");
+  category.className="category";
+  category.textContent=drama.category||"Uncategorized";
 
-    const link = document.createElement("a");
-    link.className = "watch";
-    link.textContent = "DOWNLOAD ⬇️ ";
-    link.href = drama.telegram_url || "#";
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
+  const link=document.createElement("a");
+  link.className="watch";
+  link.textContent="DOWNLOAD ⬇️";
+  link.href=drama.telegram_url||"#";
+  link.target="_blank";
+  link.rel="noopener noreferrer";
 
-    card.appendChild(img);
-    card.appendChild(title);
-    card.appendChild(link);
-    list.appendChild(card);
-  });
+  card.append(img,title,category,link);
+  list.appendChild(card);
+ });
 }
 
-document.getElementById("search").addEventListener("input", function(){
-  const value = this.value.toLowerCase();
-  showDramas(dramas.filter(d =>
-    (d.title || "").toLowerCase().includes(value)
-  ));
-});
+document.getElementById("search").addEventListener("input",filterDramas);
 
 loadDramas();
 </script>
-
 </body>
 </html>
