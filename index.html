@@ -26,7 +26,6 @@ nav{display:flex;gap:20px}
 nav a{font-size:14px;color:#ddd}
 nav a:hover{color:var(--red)}
 
-/* PREMIUM AUTO SLIDER */
 .hero{
  min-height:430px;position:relative;
  display:flex;align-items:center;
@@ -72,7 +71,12 @@ nav a:hover{color:var(--red)}
  border-radius:20px;font-size:12px;z-index:5
 }
 
-.search-area{padding:24px 5% 8px}
+/* SEARCH */
+.search-area{
+ padding:24px 5% 8px;
+ position:relative;
+ z-index:30;
+}
 .search-area input{
  width:100%;padding:15px 18px;
  border:1px solid #34394a;border-radius:9px;
@@ -80,6 +84,62 @@ nav a:hover{color:var(--red)}
  outline:none
 }
 .search-area input:focus{border-color:var(--red)}
+
+#searchSuggestions{
+ display:none;
+ position:absolute;
+ top:calc(100% - 2px);
+ left:5%;
+ right:5%;
+ background:#151925;
+ border:1px solid #34394a;
+ border-radius:9px;
+ overflow:hidden;
+ box-shadow:0 12px 30px #0009;
+ max-height:350px;
+ overflow-y:auto;
+ z-index:50;
+}
+
+.suggestion-item{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:11px;
+ cursor:pointer;
+ border-bottom:1px solid #292d3b;
+}
+.suggestion-item:last-child{border-bottom:0}
+.suggestion-item:hover{background:#292f40}
+.suggestion-item img{
+ width:45px;
+ height:58px;
+ object-fit:cover;
+ border-radius:5px;
+ background:#252a37;
+ flex-shrink:0;
+}
+.suggestion-info{
+ display:flex;
+ flex-direction:column;
+ gap:6px;
+ min-width:0;
+}
+.suggestion-info strong{
+ font-size:13px;
+ overflow-wrap:anywhere;
+}
+.suggestion-info small{
+ color:#aaa;
+ font-size:11px;
+}
+.suggestion-empty{
+ padding:17px;
+ color:#aaa;
+ text-align:center;
+ font-size:13px;
+}
+
 .section{padding:25px 5%}
 .section-title{
  display:flex;justify-content:space-between;
@@ -147,6 +207,8 @@ footer{
  .card img{height:190px}
  .section{padding:20px 4%}
  .section-title h2{font-size:19px}
+ .search-area{padding:20px 4% 8px}
+ #searchSuggestions{left:4%;right:4%}
 }
 </style>
 </head>
@@ -180,9 +242,12 @@ footer{
  </div>
 </section>
 
+<!-- SEARCH BOX -->
 <div class="search-area">
  <input id="search" type="search"
- placeholder="🔍 Search your favourite drama...">
+ placeholder="🔍 Search your favourite drama..."
+ autocomplete="off">
+ <div id="searchSuggestions"></div>
 </div>
 
 <section class="section" id="categories-section">
@@ -224,6 +289,9 @@ let dramas=[];
 let selectedCategory="All";
 let currentSlide=0;
 let sliderTimer=null;
+
+const searchInput=document.getElementById("search");
+const suggestions=document.getElementById("searchSuggestions");
 
 async function loadDramas(){
  const status=document.getElementById("status");
@@ -276,8 +344,8 @@ function showFeatured(){
  if(currentSlide>=dramas.length)currentSlide=0;
 
  const d=dramas[currentSlide];
-
  const poster=d.poster_url||"";
+
  hero.style.backgroundImage=
   "linear-gradient(90deg,#090b12 5%,#090b12e8 40%,#090b1260),linear-gradient(0deg,#090b12,transparent),url("+JSON.stringify(poster)+")";
 
@@ -403,8 +471,7 @@ function createCategories(){
 
 /* SEARCH AND FILTER */
 function filterDramas(){
- const value=document.getElementById("search")
-  .value.toLowerCase().trim();
+ const value=searchInput.value.toLowerCase().trim();
 
  const filtered=dramas.filter(d=>{
   const name=(d.title||"").toLowerCase();
@@ -482,10 +549,121 @@ function showDramas(items){
  });
 }
 
-document.getElementById("search")
- .addEventListener("input",filterDramas);
+/* LIVE SEARCH SUGGESTIONS */
+function hideSuggestions(){
+ suggestions.style.display="none";
+}
 
+function showSuggestions(value){
+ suggestions.innerHTML="";
+
+ if(!value){
+  hideSuggestions();
+  return;
+ }
+
+ const normalized=value.toLowerCase();
+
+ // First show dramas whose names START with typed letters.
+ const startsWith=dramas.filter(d=>
+  (d.title||"").toLowerCase().startsWith(normalized)
+ );
+
+ // Then show other dramas containing the typed letters.
+ const contains=dramas.filter(d=>
+  (d.title||"").toLowerCase().includes(normalized)&&
+  !(d.title||"").toLowerCase().startsWith(normalized)
+ );
+
+ const matches=[...startsWith,...contains].slice(0,8);
+
+ if(matches.length===0){
+  const empty=document.createElement("div");
+  empty.className="suggestion-empty";
+  empty.textContent="No drama found.";
+  suggestions.appendChild(empty);
+  suggestions.style.display="block";
+  return;
+ }
+
+ matches.forEach(d=>{
+  const item=document.createElement("div");
+  item.className="suggestion-item";
+
+  const img=document.createElement("img");
+  img.src=d.poster_url||"";
+  img.alt=d.title||"Poster";
+  img.onerror=()=>{
+   img.style.display="none";
+  };
+
+  const info=document.createElement("div");
+  info.className="suggestion-info";
+
+  const name=document.createElement("strong");
+  name.textContent=d.title||"Untitled Drama";
+
+  const category=document.createElement("small");
+  category.textContent=d.category||"Uncategorized";
+
+  info.append(name,category);
+  item.append(img,info);
+
+  item.addEventListener("click",()=>{
+   searchInput.value=d.title;
+   selectedCategory="All";
+
+   document.querySelectorAll("#categories button")
+    .forEach(b=>{
+     b.classList.toggle("active",b.dataset.category==="All");
+    });
+
+   hideSuggestions();
+   filterDramas();
+
+   document.getElementById("dramas").scrollIntoView({
+    behavior:"smooth"
+   });
+  });
+
+  suggestions.appendChild(item);
+ });
+
+ suggestions.style.display="block";
+}
+
+/* SEARCH INPUT */
+searchInput.addEventListener("input",function(){
+ const value=this.value.trim();
+
+ showSuggestions(value);
+ filterDramas();
+});
+
+/* ENTER KEY */
+searchInput.addEventListener("keydown",function(e){
+ if(e.key==="Escape"){
+  hideSuggestions();
+ }
+
+ if(e.key==="Enter"){
+  const first=suggestions.querySelector(".suggestion-item");
+  if(first && first.querySelector("strong")){
+   first.click();
+  }
+ }
+});
+
+/* CLICK OUTSIDE SEARCH */
+document.addEventListener("click",function(e){
+ if(!e.target.closest(".search-area")){
+  hideSuggestions();
+ }
+});
+
+/* START WEBSITE */
 loadDramas();
+
 </script>
 
 </body>
