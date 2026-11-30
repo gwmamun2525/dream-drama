@@ -13,6 +13,7 @@
 :root{--red:#e50914;--bg:#090b12;--panel:#151925}
 body{background:var(--bg);color:#fff;font-family:Arial,sans-serif}
 a{text-decoration:none;color:inherit}
+
 header{
  position:sticky;top:0;z-index:100;
  background:#10131df2;backdrop-filter:blur(12px);
@@ -24,19 +25,23 @@ header{
 nav{display:flex;gap:20px}
 nav a{font-size:14px;color:#ddd}
 nav a:hover{color:var(--red)}
+
+/* PREMIUM AUTO SLIDER */
 .hero{
- min-height:390px;position:relative;
+ min-height:430px;position:relative;
  display:flex;align-items:center;
  padding:55px 7%;
- background:linear-gradient(90deg,#090b12 5%,#090b12dd 45%,#090b1260),
+ background:
+ linear-gradient(90deg,#090b12 5%,#090b12e8 40%,#090b1260),
  linear-gradient(0deg,#090b12,transparent),
  #171b2b center/cover no-repeat;
- overflow:hidden
+ overflow:hidden;
+ transition:background-image .5s ease;
 }
 .hero-content{position:relative;z-index:2;max-width:580px}
 .tag{color:#ff424a;font-size:12px;font-weight:bold;letter-spacing:2px}
 .hero h1{font-size:clamp(30px,5vw,52px);margin:15px 0;line-height:1.15}
-.hero p{color:#ccc;line-height:1.7;font-size:15px}
+.hero p{color:#ddd;line-height:1.7;font-size:15px}
 .hero-btn{
  display:inline-block;margin-top:23px;
  background:var(--red);color:white;
@@ -44,6 +49,29 @@ nav a:hover{color:var(--red)}
  font-weight:bold;font-size:14px
 }
 .hero-btn:hover,.download:hover{background:#b80710}
+
+.slider-controls{
+ position:absolute;right:6%;bottom:25px;
+ display:flex;align-items:center;gap:12px;z-index:5
+}
+.slider-arrow{
+ width:38px;height:38px;border-radius:50%;
+ border:1px solid #ffffff66;background:#111b;
+ color:white;font-size:20px;cursor:pointer
+}
+.slider-arrow:hover{background:var(--red)}
+.slider-dots{display:flex;gap:7px;align-items:center}
+.slider-dot{
+ width:8px;height:8px;border:0;border-radius:10px;
+ background:#888;cursor:pointer;transition:.3s
+}
+.slider-dot.active{width:25px;background:var(--red)}
+.slider-count{
+ position:absolute;right:6%;top:25px;
+ color:#fff;background:#0008;padding:8px 12px;
+ border-radius:20px;font-size:12px;z-index:5
+}
+
 .search-area{padding:24px 5% 8px}
 .search-area input{
  width:100%;padding:15px 18px;
@@ -69,9 +97,7 @@ nav a:hover{color:var(--red)}
  border:1px solid #343d54;padding:10px 17px;
  border-radius:25px;font-weight:bold;cursor:pointer
 }
-.categories button.active{
- background:var(--red);border-color:var(--red)
-}
+.categories button.active{background:var(--red);border-color:var(--red)}
 .grid{
  display:grid;
  grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
@@ -80,14 +106,11 @@ nav a:hover{color:var(--red)}
 .card{
  background:var(--panel);border-radius:11px;
  overflow:hidden;border:1px solid #242a39;
- transition:transform .2s, border-color .2s
+ transition:transform .2s,border-color .2s
 }
 .card:hover{transform:translateY(-5px);border-color:#555}
 .poster-wrap{position:relative;background:#252a37}
-.card img{
- width:100%;height:225px;object-fit:cover;
- display:block
-}
+.card img{width:100%;height:225px;object-fit:cover;display:block}
 .poster-label{
  position:absolute;top:9px;left:9px;
  background:var(--red);padding:5px 8px;
@@ -97,9 +120,7 @@ nav a:hover{color:var(--red)}
  font-size:14px;padding:12px 10px 5px;
  line-height:1.4;min-height:43px
 }
-.card .category{
- font-size:11px;color:#aaa;padding:0 10px 10px
-}
+.card .category{font-size:11px;color:#aaa;padding:0 10px 10px}
 .download{
  display:block;text-align:center;
  background:var(--red);color:white;
@@ -107,18 +128,21 @@ nav a:hover{color:var(--red)}
  margin:0 10px 12px;border-radius:5px
 }
 .status{text-align:center;color:#aaa;padding:30px 10px}
-.empty{grid-column:1/-1}
 footer{
  text-align:center;padding:28px 15px;
  color:#888;background:#10131d;
  margin-top:35px;font-size:13px;line-height:2
 }
+
 @media(max-width:600px){
  header{padding:15px 4%}
  .logo{font-size:19px}
  nav{gap:12px}
  nav a{font-size:12px}
- .hero{min-height:330px;padding:40px 6%}
+ .hero{min-height:340px;padding:40px 6%}
+ .hero h1{font-size:32px}
+ .slider-controls{right:5%;bottom:18px}
+ .slider-count{right:5%;top:15px}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
  .card img{height:190px}
  .section{padding:20px 4%}
@@ -138,12 +162,21 @@ footer{
  </nav>
 </header>
 
+<!-- AUTO POSTER SLIDER -->
 <section class="hero" id="home">
  <div class="hero-content" id="featuredContent">
   <div class="tag">WELCOME TO DREAM DRAMA</div>
   <h1>Your World of Entertainment</h1>
   <p>Discover your favourite dramas and movies in one place.</p>
   <a href="#dramas" class="hero-btn">EXPLORE NOW ▶</a>
+ </div>
+
+ <div class="slider-count" id="sliderCount">0 / 0</div>
+
+ <div class="slider-controls">
+  <button class="slider-arrow" id="prevSlide" aria-label="Previous">‹</button>
+  <div class="slider-dots" id="sliderDots"></div>
+  <button class="slider-arrow" id="nextSlide" aria-label="Next">›</button>
  </div>
 </section>
 
@@ -189,6 +222,8 @@ const db=window.supabase.createClient(
 
 let dramas=[];
 let selectedCategory="All";
+let currentSlide=0;
+let sliderTimer=null;
 
 async function loadDramas(){
  const status=document.getElementById("status");
@@ -220,20 +255,31 @@ async function loadDramas(){
  }
 }
 
+/* AUTOMATIC SLIDER */
 function showFeatured(){
- const box=document.getElementById("featuredContent");
  const hero=document.getElementById("home");
+ const box=document.getElementById("featuredContent");
+ const dots=document.getElementById("sliderDots");
+ const count=document.getElementById("sliderCount");
 
- if(!dramas.length)return;
-
- const d=dramas[0];
-
- if(d.poster_url){
-  hero.style.backgroundImage=
-   "linear-gradient(90deg,#090b12 5%,#090b12dd 45%,#090b1260),linear-gradient(0deg,#090b12,transparent),url("+JSON.stringify(d.poster_url)+")";
-  hero.style.backgroundPosition="center";
-  hero.style.backgroundSize="cover";
+ if(!dramas.length){
+  box.innerHTML=
+   '<div class="tag">WELCOME TO DREAM DRAMA</div>'+
+   '<h1>Your World of Entertainment</h1>'+
+   '<p>Discover your favourite dramas and movies.</p>'+
+   '<a href="#dramas" class="hero-btn">EXPLORE NOW ▶</a>';
+  dots.innerHTML="";
+  count.textContent="0 / 0";
+  return;
  }
+
+ if(currentSlide>=dramas.length)currentSlide=0;
+
+ const d=dramas[currentSlide];
+
+ const poster=d.poster_url||"";
+ hero.style.backgroundImage=
+  "linear-gradient(90deg,#090b12 5%,#090b12e8 40%,#090b1260),linear-gradient(0deg,#090b12,transparent),url("+JSON.stringify(poster)+")";
 
  box.innerHTML="";
 
@@ -248,19 +294,72 @@ function showFeatured(){
  desc.textContent=(d.category||"Entertainment")+
   " • Watch your favourite drama on DREAM DRAMA.";
 
- 
-const btn=document.createElement("a");
-btn.className="hero-btn";
-btn.textContent="DOWNLOAD ⬇️";
+ const btn=document.createElement("a");
+ btn.className="hero-btn";
+ btn.textContent="DOWNLOAD ⬇️";
+ btn.href=d.telegram_url||"#";
+ btn.target="_blank";
+ btn.rel="noopener noreferrer";
 
-btn.href=d.telegram_url || "https://t.me/hamster_Updeted_2024";
-btn.target="_blank";
-btn.rel="noopener noreferrer";
+ if(!d.telegram_url){
+  btn.addEventListener("click",e=>{
+   e.preventDefault();
+   alert("Download link is not available.");
+  });
+ }
 
-box.append(tag,title,desc,btn);
+ box.append(tag,title,desc,btn);
+
+ count.textContent=(currentSlide+1)+" / "+dramas.length;
+
+ dots.innerHTML="";
+ dramas.forEach((item,index)=>{
+  const dot=document.createElement("button");
+  dot.className="slider-dot"+(index===currentSlide?" active":"");
+  dot.setAttribute("aria-label","Slide "+(index+1));
+  dot.onclick=()=>{
+   currentSlide=index;
+   showFeatured();
+   restartSlider();
+  };
+  dots.appendChild(dot);
+ });
 }
 
+function nextSlide(){
+ if(!dramas.length)return;
+ currentSlide=(currentSlide+1)%dramas.length;
+ showFeatured();
+}
 
+function previousSlide(){
+ if(!dramas.length)return;
+ currentSlide=(currentSlide-1+dramas.length)%dramas.length;
+ showFeatured();
+}
+
+function startSlider(){
+ clearInterval(sliderTimer);
+ if(dramas.length>1){
+  sliderTimer=setInterval(nextSlide,4000);
+ }
+}
+
+function restartSlider(){
+ startSlider();
+}
+
+document.getElementById("nextSlide").onclick=()=>{
+ nextSlide();
+ restartSlider();
+};
+
+document.getElementById("prevSlide").onclick=()=>{
+ previousSlide();
+ restartSlider();
+};
+
+/* CATEGORIES */
 function createCategories(){
  const area=document.getElementById("categories");
  const cats=[...new Set(
@@ -302,6 +401,7 @@ function createCategories(){
  });
 }
 
+/* SEARCH AND FILTER */
 function filterDramas(){
  const value=document.getElementById("search")
   .value.toLowerCase().trim();
@@ -317,6 +417,7 @@ function filterDramas(){
  showDramas(filtered);
 }
 
+/* DRAMA CARDS */
 function showDramas(items){
  const list=document.getElementById("dramaList");
  const status=document.getElementById("status");
