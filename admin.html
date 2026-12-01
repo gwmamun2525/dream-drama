@@ -696,5 +696,199 @@ async function deleteShortDrama(d){
 
 checkLogin();
 </script>
+
+<style>
+#movieServer{padding:28px 5%;background:#090b12}
+#movieServer .movie-title{font-size:23px;margin:10px 0 20px}
+#movieServer .movie-title span{color:#e50914}
+#movieServer .movie-search{width:100%;padding:14px;background:#151925;border:1px solid #303746;border-radius:9px;color:white;margin-bottom:15px}
+#movieServer .movie-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+#movieServer .movie-filter{padding:8px 12px;background:#171d2a;color:white;border:1px solid #333b4c;border-radius:20px;font-size:12px}
+#movieServer .movie-filter.active{background:#e50914;border-color:#e50914}
+#movieServer .movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:15px}
+#movieServer .movie-card{background:#151925;border-radius:10px;overflow:hidden;border:1px solid #202737}
+#movieServer .movie-card img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#202737}
+#movieServer .movie-info{padding:11px}
+#movieServer .movie-info h3{font-size:14px;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#movieServer .movie-info p{font-size:12px;color:#aab0bd}
+#movieServer .movie-info button{width:100%;padding:9px;margin-top:10px;background:#292f3e;color:white;border:0;border-radius:6px}
+#movieModal{display:none;position:fixed;inset:0;background:#000e;z-index:250;align-items:center;justify-content:center;padding:15px}
+#movieModal.show{display:flex}
+#movieModal .movie-modal-box{position:relative;background:#151925;padding:20px;border-radius:14px;width:100%;max-width:600px;max-height:90vh;overflow:auto}
+#movieModal img{width:115px;height:165px;object-fit:cover;border-radius:8px}
+#movieModal .movie-detail-top{display:flex;gap:15px;margin:20px 0}
+#movieModal h2{font-size:20px;margin-bottom:10px}
+#movieModal p{color:#bbb;font-size:13px;margin:7px 0}
+#movieModal .movie-description{color:#ddd;line-height:1.6;margin:15px 0;white-space:pre-wrap}
+#movieModal .movie-actions{display:flex;gap:10px;flex-wrap:wrap}
+#movieModal .movie-actions a{padding:11px 15px;background:#e50914;border-radius:7px;font-size:13px;font-weight:bold}
+#movieModal .movie-actions a.download{background:#303746}
+#movieModal .movie-close{position:absolute;right:12px;top:10px;background:#303746;color:white;border:0;border-radius:50%;width:34px;height:34px;font-size:20px}
+</style>
+
+<section id="movieServer">
+ <h2 class="movie-title">Movie <span>Server</span></h2>
+ <input id="movieSearch" class="movie-search" type="search"
+ placeholder="Search movies..." oninput="renderMovieServer()">
+
+ <div class="movie-filters" id="movieCategoryFilters"></div>
+ <div class="movie-grid" id="movieGrid">
+  <div class="empty">Loading movies...</div>
+ </div>
+</section>
+
+<div id="movieModal" onclick="if(event.target===this)closeMovieDetails()">
+ <div class="movie-modal-box">
+  <button class="movie-close" onclick="closeMovieDetails()">×</button>
+  <div id="movieDetailsContent"></div>
+ </div>
+</div>
+
+<script>
+/* DREAM DRAMA MOVIE SERVER */
+const movieCategories=[
+ "All",
+ "Hollywood Movies",
+ "Bollywood Movies",
+ "South Indian Movies",
+ "Bangla Movies",
+ "Korean Movies",
+ "Chinese Movies",
+ "Other Movies"
+];
+
+let allMovies=[];
+let selectedMovieCategory="All";
+
+function buildMovieCategories(){
+ const box=document.getElementById("movieCategoryFilters");
+ box.innerHTML=movieCategories.map(cat=>`
+  <button class="movie-filter ${cat==="All"?"active":""}"
+   onclick="setMovieCategory('${cat}',this)">
+   ${cat}
+  </button>
+ `).join("");
+}
+
+function setMovieCategory(category,button){
+ selectedMovieCategory=category;
+ document.querySelectorAll("#movieCategoryFilters .movie-filter")
+ .forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ renderMovieServer();
+}
+
+async function loadMovies(){
+ const grid=document.getElementById("movieGrid");
+ const {data,error}=await db.from("movies")
+ .select("*").order("id",{ascending:false});
+
+ if(error){
+  console.error("Movie loading error:",error);
+  grid.innerHTML='<div class="empty">Could not load movies. Please refresh.</div>';
+  return;
+ }
+
+ allMovies=data||[];
+ buildMovieCategories();
+ renderMovieServer();
+}
+
+function renderMovieServer(){
+ const grid=document.getElementById("movieGrid");
+ const search=document.getElementById("movieSearch").value.trim().toLowerCase();
+
+ const filtered=allMovies.filter(m=>
+  String(m.title||"").toLowerCase().includes(search)&&
+  (selectedMovieCategory==="All"||m.category===selectedMovieCategory)
+ );
+
+ if(!filtered.length){
+  grid.innerHTML='<div class="empty">No movies found.</div>';
+  return;
+ }
+
+ grid.innerHTML=filtered.map(m=>`
+  <article class="movie-card">
+   <img src="${escapeHTML(m.poster_url||"")}"
+    alt="${escapeHTML(m.title)}" loading="lazy">
+   <div class="movie-info">
+    <h3>${escapeHTML(m.title)}</h3>
+    <p>${escapeHTML(m.category||"Movie")}</p>
+    <p>⭐ ${escapeHTML(m.rating||"N/A")}</p>
+    <button onclick="showMovieDetails(${Number(m.id)})">VIEW DETAILS</button>
+   </div>
+  </article>
+ `).join("");
+}
+
+function showMovieDetails(id){
+ const m=allMovies.find(x=>Number(x.id)===Number(id));
+ if(!m)return;
+
+ const watch=m.video_url||m.telegram_url||"";
+ const download=m.download_url||"";
+
+ document.getElementById("movieDetailsContent").innerHTML=`
+  <div class="movie-detail-top">
+   <img src="${escapeHTML(m.poster_url||"")}" alt="">
+   <div>
+    <h2>${escapeHTML(m.title)}</h2>
+    <p>Category: ${escapeHTML(m.category||"Movie")}</p>
+    <p>⭐ Rating: ${escapeHTML(m.rating||"N/A")}</p>
+    <p>Language: ${escapeHTML(m.languages||"Not specified")}</p>
+   </div>
+  </div>
+  <div class="movie-description">
+   ${escapeHTML(m.description||"No description available.")}
+  </div>
+  <div class="movie-actions">
+   ${watch?`<a href="${escapeHTML(watch)}" target="_blank" rel="noopener">▶ WATCH NOW</a>`:""}
+   ${download?`<a class="download" href="${escapeHTML(download)}" target="_blank" rel="noopener">⬇ DOWNLOAD</a>`:""}
+  </div>
+ `;
+ document.getElementById("movieModal").classList.add("show");
+}
+
+function closeMovieDetails(){
+ document.getElementById("movieModal").classList.remove("show");
+}
+
+/* Add Movie Server to existing navigation */
+(function(){
+ const nav=document.getElementById("mainNav");
+ if(nav&&!document.getElementById("movieNavLink")){
+  const link=document.createElement("a");
+  link.id="movieNavLink";
+  link.href="#movieServer";
+  link.textContent="Movie Server";
+  link.onclick=closeMenu;
+  nav.insertBefore(link,nav.querySelector('a[target="_blank"]'));
+ }
+
+ const bottom=document.querySelector(".bottom-nav");
+ if(bottom&&!document.getElementById("movieBottomButton")){
+  const btn=document.createElement("button");
+  btn.id="movieBottomButton";
+  btn.innerHTML="<span>🍿</span>Movies";
+  btn.onclick=goMovieServer;
+  bottom.insertBefore(btn,bottom.querySelector('button:last-child'));
+ }
+})();
+
+function goMovieServer(){
+ document.querySelectorAll(".bottom-nav button")
+ .forEach(b=>b.classList.remove("active"));
+
+ document.getElementById("movieBottomButton").classList.add("active");
+ closeShorts();
+ document.getElementById("movieServer")
+ .scrollIntoView({behavior:"smooth"});
+}
+
+loadMovies();
+</script>
+</body>
+</html>
 </body>
 </html>
