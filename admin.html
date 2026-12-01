@@ -80,6 +80,13 @@ button:disabled{opacity:.6}
 <label class="field-label">Telegram Video Link</label>
 <input id="telegram" placeholder="https://t.me/yourchannel/1">
 
+<label class="field-label">⬇️ Direct Download Link</label>
+<input id="download" type="url" placeholder="https://example.com/movie.mp4">
+<p class="help">
+ছোট ভিডিওর সরাসরি Download URL দাও।
+বড় ভিডিওর জন্য Telegram Link ব্যবহার করো।
+</p>
+
 <label class="field-label">🌐 Available Languages</label>
 <input id="languages" placeholder="Bangla Dubbed, Hindi Dubbed, Original">
 <p class="help">একাধিক Language হলে কমা (,) দিয়ে আলাদা করো।</p>
@@ -162,7 +169,6 @@ async function login(){
 
 async function logout(){
  await db.auth.signOut();
- editingId=null;
  resetForm();
  showPanel(null);
 }
@@ -172,6 +178,7 @@ function resetForm(){
  $("category").value="";
  $("poster").value="";
  $("telegram").value="";
+ $("download").value="";
  $("languages").value="";
  $("description").value="";
  $("characters").value="";
@@ -189,6 +196,7 @@ async function saveDrama(){
  const title=$("title").value.trim();
  const poster_url=$("poster").value.trim();
  const telegram_url=$("telegram").value.trim();
+ const download_url=$("download").value.trim();
  const category=$("category").value.trim()||"Uncategorized";
  const languages=$("languages").value.trim();
  const description=$("description").value.trim();
@@ -227,6 +235,7 @@ async function saveDrama(){
    title,
    poster_url,
    telegram_url,
+   download_url,
    category,
    languages,
    description,
@@ -255,7 +264,7 @@ async function saveDrama(){
   alert("Save Error: "+e.message);
  }finally{
   btn.disabled=false;
-  if(!editingId)btn.textContent="SAVE DRAMA";
+  btn.textContent=editingId?"UPDATE DRAMA":"SAVE DRAMA";
  }
 }
 
@@ -300,6 +309,9 @@ async function loadDramas(){
    const link=document.createElement("p");
    link.textContent="Telegram: "+(d.telegram_url||"");
 
+   const download=document.createElement("p");
+   download.textContent="Direct Download: "+(d.download_url||"Not added");
+
    const edit=document.createElement("button");
    edit.textContent="EDIT";
    edit.onclick=()=>editDrama(d);
@@ -309,7 +321,7 @@ async function loadDramas(){
    del.className="delete";
    del.onclick=()=>deleteDrama(d.id);
 
-   item.append(name,cat,lang,desc,character,link,edit,del);
+   item.append(name,cat,lang,desc,character,link,download,edit,del);
    list.appendChild(item);
   });
 
@@ -325,6 +337,7 @@ function editDrama(d){
  $("category").value=d.category||"";
  $("poster").value=d.poster_url||"";
  $("telegram").value=d.telegram_url||"";
+ $("download").value=d.download_url||"";
  $("languages").value=Array.isArray(d.languages)
   ?d.languages.join(", "):(d.languages||"");
  $("description").value=d.description||"";
