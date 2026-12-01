@@ -62,6 +62,21 @@ footer{text-align:center;padding:26px 12px;color:#888;background:#10131d;margin-
 .watch-btn{background:var(--red)}.download-btn{background:#30394d}
 @media(max-width:600px){header{padding:14px 4%}.logo{font-size:18px}nav{gap:10px}nav a{font-size:11px}.hero{min-height:330px;padding:38px 6%}.hero h1{font-size:32px}.section{padding:20px 4%}.search-area{padding:18px 4% 8px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.poster-wrap>img{height:190px}#searchSuggestions{left:4%;right:4%}.dashboard-cover{gap:12px;padding:17px}.dashboard-cover>img{width:100px;height:140px}.dashboard-info h2{font-size:18px}}
 </style>
+ 
+<link rel="manifest" href="/dream-drama/manifest.json">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DREAM DRAMA">
+<meta name="mobile-web-app-capable" content="yes">
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/dream-drama/service-worker.js");
+  });
+}
+</script>
+ 
 </head>
 <body>
 <header><div class="logo">DREAM DRAMA</div><nav><a href="#home">Home</a><a href="#categories-section">Categories</a><a href="#dramas">Dramas</a></nav></header>
