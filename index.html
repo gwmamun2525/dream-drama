@@ -225,4 +225,82 @@ document.addEventListener("click",e=>{if(!e.target.closest(".search-area"))hideS
 loadDramas();
 </script>
 </body>
+ 
+<!-- DREAM DRAMA SPLASH SCREEN -->
+<div id="dreamSplash">
+  <div class="splash-logo">👑</div>
+  <h1>DREAM <span>DRAMA</span></h1>
+  <p>PREMIUM ENTERTAINMENT</p>
+  <div class="splash-loader"></div>
+  <small>Your Ultimate Drama Hub ❤️</small>
+</div>
+
+<style>
+#dreamSplash {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: radial-gradient(circle at center,
+    #18234c, #080914 65%, #000);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-family: Arial, sans-serif;
+  transition: opacity .7s ease;
+}
+
+#dreamSplash .splash-logo {
+  font-size: 75px;
+  margin-bottom: 15px;
+}
+
+#dreamSplash h1 {
+  font-size: 32px;
+  font-weight: 900;
+  text-shadow: 0 0 20px #673cff;
+}
+
+#dreamSplash h1 span {
+  color: #ffbd22;
+}
+
+#dreamSplash p {
+  letter-spacing: 4px;
+  font-size: 11px;
+  margin-top: 10px;
+}
+
+.splash-loader {
+  width: 38px;
+  height: 38px;
+  border: 4px solid #333;
+  border-top-color: #ff1744;
+  border-right-color: #7c4dff;
+  border-radius: 50%;
+  animation: dreamSpin 1s linear infinite;
+  margin: 45px 0 20px;
+}
+
+@keyframes dreamSpin {
+  to { transform: rotate(360deg); }
+}
+
+#dreamSplash small {
+  color: #bbb;
+  letter-spacing: 1px;
+}
+</style>
+
+<script>
+setTimeout(() => {
+  const splash = document.getElementById("dreamSplash");
+  if (splash) {
+    splash.style.opacity = "0";
+    setTimeout(() => splash.remove(), 700);
+  }
+}, 2500);
+</script>
+ 
 </html>
