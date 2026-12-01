@@ -22,6 +22,7 @@
  --text:#fff;
  --muted:#a7adbb;
 }
+html{scroll-behavior:smooth}
 body{
  background:var(--bg);
  color:var(--text);
@@ -30,73 +31,129 @@ body{
 }
 button,input,select{font:inherit}
 button{cursor:pointer}
+
 header{
- position:sticky;top:0;z-index:50;
- background:rgba(9,11,18,.96);
+ position:sticky;
+ top:0;
+ z-index:50;
+ background:rgba(9,11,18,.97);
  backdrop-filter:blur(12px);
  border-bottom:1px solid #252a37;
  padding:15px 5%;
- display:flex;align-items:center;
- justify-content:space-between;gap:15px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:15px;
 }
 .logo{
- color:var(--red);font-size:23px;
- font-weight:900;letter-spacing:1px;
+ color:var(--red);
+ font-size:23px;
+ font-weight:900;
+ letter-spacing:1px;
 }
 .logo span{color:white}
 nav{display:flex;gap:18px;align-items:center}
 nav a{
- color:#ddd;text-decoration:none;
- font-size:14px;font-weight:bold;
+ color:#ddd;
+ text-decoration:none;
+ font-size:14px;
+ font-weight:bold;
 }
 nav a:hover{color:var(--red)}
+
 .menu-btn{
- display:none;background:none;border:0;
- color:white;font-size:25px;
+ display:none;
+ background:none;
+ border:0;
+ color:white;
+ font-size:27px;
+ padding:5px 9px;
 }
+.mobile-menu{
+ display:none;
+ position:sticky;
+ top:60px;
+ z-index:49;
+ background:#151925;
+ border-bottom:1px solid #303646;
+ padding:10px 5%;
+}
+.mobile-menu.open{display:block}
+.mobile-menu a{
+ display:block;
+ padding:13px 10px;
+ color:white;
+ text-decoration:none;
+ font-weight:bold;
+ border-bottom:1px solid #303646;
+}
+.mobile-menu a:last-child{border-bottom:0}
+.mobile-menu a:hover{color:var(--red)}
+
 .hero{
  min-height:390px;
  padding:65px 7%;
- display:flex;align-items:center;
+ display:flex;
+ align-items:center;
  background:
  linear-gradient(90deg,#090b12 5%,rgba(9,11,18,.85) 48%,rgba(9,11,18,.25)),
  linear-gradient(0deg,#090b12,transparent 55%),
  url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1600&q=85") center/cover;
 }
 .hero-content{max-width:600px}
-.hero small{color:var(--red);font-weight:bold;letter-spacing:3px}
-.hero h1{font-size:clamp(32px,6vw,55px);margin:16px 0}
-.hero p{color:#ddd;line-height:1.7;max-width:520px}
+.hero small{
+ color:var(--red);
+ font-weight:bold;
+ letter-spacing:3px;
+}
+.hero h1{
+ font-size:clamp(32px,6vw,55px);
+ margin:16px 0;
+}
+.hero p{
+ color:#ddd;
+ line-height:1.7;
+ max-width:520px;
+}
 .primary-btn{
- background:var(--red);color:white;
- border:0;border-radius:5px;
- padding:13px 23px;font-weight:bold;
+ background:var(--red);
+ color:white;
+ border:0;
+ border-radius:5px;
+ padding:13px 23px;
+ font-weight:bold;
  margin-top:22px;
 }
 .primary-btn:hover{background:#bd0710}
+
 .section{padding:25px 5%}
 .section-title{
- font-size:22px;margin-bottom:18px;
+ font-size:22px;
+ margin-bottom:18px;
  border-left:4px solid var(--red);
  padding-left:11px;
 }
 .filters{
  display:grid;
  grid-template-columns:2fr 1fr 1fr;
- gap:10px;margin-bottom:22px;
+ gap:10px;
+ margin-bottom:22px;
 }
 .filters input,.filters select{
- width:100%;padding:13px;
+ width:100%;
+ padding:13px;
  border:1px solid #303646;
  border-radius:6px;
- background:var(--panel);color:white;
+ background:var(--panel);
+ color:white;
  outline:none;
 }
 .filters input:focus,.filters select:focus{
  border-color:var(--red);
 }
 .status{
- color:var(--muted);font-size:13px;
+ color:var(--muted);
+ font-size:13px;
  margin-bottom:16px;
 }
 .grid{
@@ -106,7 +163,8 @@ nav a:hover{color:var(--red)}
 }
 .card{
  background:var(--panel);
- border-radius:9px;overflow:hidden;
+ border-radius:9px;
+ overflow:hidden;
  border:1px solid #252b39;
  transition:.2s;
 }
@@ -115,22 +173,30 @@ nav a:hover{color:var(--red)}
  border-color:var(--red);
 }
 .poster{
- width:100%;aspect-ratio:2/3;
+ width:100%;
+ aspect-ratio:2/3;
  background:#202636;
- position:relative;overflow:hidden;
+ position:relative;
+ overflow:hidden;
 }
 .poster img{
- width:100%;height:100%;
- object-fit:cover;display:block;
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ display:block;
 }
 .poster-placeholder{
- width:100%;height:100%;
- display:grid;place-items:center;
- font-size:45px;color:#777;
+ width:100%;
+ height:100%;
+ display:grid;
+ place-items:center;
+ font-size:45px;
+ color:#777;
 }
 .card-info{padding:11px}
 .card h3{
- font-size:15px;line-height:1.4;
+ font-size:15px;
+ line-height:1.4;
  margin-bottom:7px;
  overflow:hidden;
  display:-webkit-box;
@@ -139,58 +205,98 @@ nav a:hover{color:var(--red)}
 }
 .meta{color:var(--muted);font-size:12px}
 .card button{
- width:100%;margin-top:10px;
- padding:9px;background:var(--red);
- border:0;border-radius:5px;
- color:white;font-weight:bold;
+ width:100%;
+ margin-top:10px;
+ padding:9px;
+ background:var(--red);
+ border:0;
+ border-radius:5px;
+ color:white;
+ font-weight:bold;
 }
 .empty{
- text-align:center;padding:45px 10px;
- color:var(--muted);grid-column:1/-1;
+ text-align:center;
+ padding:45px 10px;
+ color:var(--muted);
+ grid-column:1/-1;
 }
 footer{
- margin-top:45px;padding:30px 5%;
- text-align:center;background:#10141e;
- color:var(--muted);line-height:2;
+ margin-top:45px;
+ padding:30px 5%;
+ text-align:center;
+ background:#10141e;
+ color:var(--muted);
+ line-height:2;
 }
 footer a{color:var(--red);text-decoration:none}
+
 .modal{
- display:none;position:fixed;inset:0;
- z-index:100;background:rgba(0,0,0,.88);
- overflow-y:auto;padding:20px;
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:100;
+ background:rgba(0,0,0,.88);
+ overflow-y:auto;
+ padding:20px;
 }
 .modal-box{
- max-width:650px;margin:30px auto;
- background:#151925;border:1px solid #303646;
- border-radius:12px;overflow:hidden;
+ max-width:650px;
+ margin:30px auto;
+ background:#151925;
+ border:1px solid #303646;
+ border-radius:12px;
+ overflow:hidden;
  position:relative;
 }
 .close{
- position:absolute;right:12px;top:12px;
- width:38px;height:38px;border:0;
- border-radius:50%;background:#111;
- color:white;font-size:24px;z-index:2;
+ position:absolute;
+ right:12px;
+ top:12px;
+ width:38px;
+ height:38px;
+ border:0;
+ border-radius:50%;
+ background:#111;
+ color:white;
+ font-size:24px;
+ z-index:2;
 }
 .modal-poster{
- width:100%;max-height:320px;
- object-fit:cover;display:block;
+ width:100%;
+ max-height:320px;
+ object-fit:cover;
+ display:block;
  background:#222;
 }
 .modal-content{padding:22px}
 .modal-content h2{font-size:25px;margin-bottom:10px}
 .modal-content p{
- color:#c4c9d3;line-height:1.7;
+ color:#c4c9d3;
+ line-height:1.7;
  margin:12px 0;
 }
-.modal-actions{display:flex;flex-wrap:wrap;gap:10px}
+.modal-actions{
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+}
 .action-btn{
- display:inline-block;text-decoration:none;
- padding:12px 18px;border-radius:5px;
- background:var(--red);color:white;
- font-weight:bold;border:0;
+ display:inline-block;
+ text-decoration:none;
+ padding:12px 18px;
+ border-radius:5px;
+ background:var(--red);
+ color:white;
+ font-weight:bold;
+ border:0;
 }
 .action-btn.secondary{background:#30394d}
-.loading{padding:35px;text-align:center;color:var(--muted)}
+.loading{
+ padding:35px;
+ text-align:center;
+ color:var(--muted);
+}
+
 @media(max-width:600px){
  header{padding:13px 4%}
  .logo{font-size:19px}
@@ -200,8 +306,13 @@ footer a{color:var(--red);text-decoration:none}
  .section{padding:22px 4%}
  .filters{grid-template-columns:1fr 1fr}
  .filters input{grid-column:1/-1}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+ }
  .card h3{font-size:14px}
+ .modal{padding:10px}
+ .modal-box{margin:15px auto}
 }
 </style>
 </head>
@@ -210,13 +321,29 @@ footer a{color:var(--red);text-decoration:none}
 
 <header>
  <div class="logo">DREAM <span>DRAMA</span></div>
+
  <nav>
   <a href="#home">HOME</a>
   <a href="#movies">DRAMAS & MOVIES</a>
-  <a href="https://t.me/dreamdrama24" target="_blank">TELEGRAM</a>
+  <a href="https://t.me/dreamdrama24" target="_blank" rel="noopener noreferrer">TELEGRAM</a>
  </nav>
- <button class="menu-btn" onclick="window.open('https://t.me/dreamdrama24','_blank')">☰</button>
+
+ <button
+  class="menu-btn"
+  id="menuButton"
+  type="button"
+  aria-label="Open menu"
+  aria-expanded="false"
+  onclick="toggleMenu()"
+ >☰</button>
 </header>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+ <a href="#home" onclick="closeMenu()">HOME</a>
+ <a href="#movies" onclick="closeMenu()">DRAMAS & MOVIES</a>
+ <a href="https://t.me/dreamdrama24" target="_blank" rel="noopener noreferrer">TELEGRAM</a>
+</div>
 
 <section class="hero" id="home">
  <div class="hero-content">
@@ -234,15 +361,18 @@ footer a{color:var(--red);text-decoration:none}
 
  <div class="filters">
   <input id="searchInput" type="search" placeholder="Search drama or movie...">
+
   <select id="categoryFilter">
    <option value="">All Categories</option>
   </select>
+
   <select id="languageFilter">
    <option value="">All Languages</option>
   </select>
  </div>
 
  <div class="status" id="status">Loading dramas...</div>
+
  <div class="grid" id="dramaGrid">
   <div class="loading">Please wait...</div>
  </div>
@@ -252,15 +382,20 @@ footer a{color:var(--red);text-decoration:none}
  <h2 style="color:#e50914">DREAM DRAMA</h2>
  <p>Your favourite entertainment destination.</p>
  <p>
-  <a href="https://t.me/dreamdrama24" target="_blank">Join Our Telegram Channel</a>
+  <a href="https://t.me/dreamdrama24" target="_blank" rel="noopener noreferrer">
+   Join Our Telegram Channel
+  </a>
  </p>
  <p>© <span id="year"></span> DREAM DRAMA. All rights reserved.</p>
 </footer>
 
+<!-- DETAILS MODAL -->
 <div class="modal" id="detailsModal">
  <div class="modal-box">
-  <button class="close" onclick="closeDetails()">×</button>
+  <button class="close" onclick="closeDetails()" aria-label="Close">×</button>
+
   <img class="modal-poster" id="modalPoster" src="" alt="Drama poster">
+
   <div class="modal-content">
    <h2 id="modalTitle"></h2>
    <div class="meta" id="modalMeta"></div>
@@ -289,24 +424,75 @@ const searchInput = document.getElementById("searchInput");
 const categoryFilter = document.getElementById("categoryFilter");
 const languageFilter = document.getElementById("languageFilter");
 
+// YEAR
 document.getElementById("year").textContent = new Date().getFullYear();
 
-// SAFE TEXT HELPER
+// MOBILE MENU
+function toggleMenu(){
+ const menu = document.getElementById("mobileMenu");
+ const button = document.getElementById("menuButton");
+
+ const isOpen = menu.classList.toggle("open");
+
+ button.setAttribute("aria-expanded",String(isOpen));
+ button.textContent = isOpen ? "✕" : "☰";
+}
+
+function closeMenu(){
+ const menu = document.getElementById("mobileMenu");
+ const button = document.getElementById("menuButton");
+
+ menu.classList.remove("open");
+ button.setAttribute("aria-expanded","false");
+ button.textContent = "☰";
+}
+
+// CLOSE MENU WHEN CLICKING OUTSIDE
+document.addEventListener("click",function(event){
+ const menu = document.getElementById("mobileMenu");
+ const button = document.getElementById("menuButton");
+
+ if(
+  menu.classList.contains("open") &&
+  !menu.contains(event.target) &&
+  !button.contains(event.target)
+ ){
+  closeMenu();
+ }
+});
+
+// SAFE TEXT
 function makeText(value){
  return value === null || value === undefined ? "" : String(value);
 }
 
-// SAFE URL CHECK
+// SAFE URL
 function safeUrl(value){
  const url = makeText(value).trim();
+
  if(!url) return "";
+
  try{
   const parsed = new URL(url);
+
   if(parsed.protocol === "https:" || parsed.protocol === "http:"){
    return url;
   }
  }catch(error){}
+
  return "";
+}
+
+// NORMALIZE LANGUAGES
+function getLanguages(value){
+ if(Array.isArray(value)){
+  return value.map(x=>makeText(x).trim()).filter(Boolean);
+ }
+
+ return makeText(value)
+  .split(",")
+  .map(x=>x.trim())
+  .filter(Boolean);
 }
 
 // LOAD DRAMAS FROM SUPABASE
@@ -314,29 +500,30 @@ async function loadDramas(){
  statusBox.textContent = "Loading dramas...";
  grid.innerHTML = '<div class="loading">Loading...</div>';
 
- const {data,error} = await db
-  .from("dramas")
-  .select("*")
-  .order("id",{ascending:false});
+ try{
+  const {data,error} = await db
+   .from("dramas")
+   .select("*")
+   .order("id",{ascending:false});
 
- if(error){
-  console.error(error);
+  if(error) throw error;
+
+  allDramas = data || [];
+
+  if(allDramas.length === 0){
+   statusBox.textContent = "No dramas available yet.";
+   grid.innerHTML = '<div class="empty">No dramas added yet. Please visit again.</div>';
+   return;
+  }
+
+  setupFilters();
+  renderDramas(allDramas);
+
+ }catch(error){
+  console.error("Supabase error:",error);
   statusBox.textContent = "Could not load dramas. Please check your Supabase settings.";
   grid.innerHTML = '<div class="empty">Unable to load content. Please try again later.</div>';
-  return;
  }
-
- allDramas = data || [];
-
- if(allDramas.length === 0){
-  statusBox.textContent = "No dramas available yet.";
-  grid.innerHTML = '<div class="empty">No dramas added yet. Please visit again.</div>';
-  return;
- }
-
- setupFilters();
- renderDramas(allDramas);
- statusBox.textContent = allDramas.length + " titles available";
 }
 
 // FILTER OPTIONS
@@ -345,14 +532,12 @@ function setupFilters(){
  const languages = new Set();
 
  allDramas.forEach(d=>{
-  if(d.category) categories.add(makeText(d.category).trim());
+  if(d.category){
+   categories.add(makeText(d.category).trim());
+  }
 
-  const list = Array.isArray(d.languages)
-   ? d.languages
-   : makeText(d.languages).split(",");
-
-  list.forEach(lang=>{
-   if(makeText(lang).trim()) languages.add(makeText(lang).trim());
+  getLanguages(d.languages).forEach(lang=>{
+   languages.add(lang);
   });
  });
 
@@ -389,9 +574,11 @@ function createCard(d){
   img.src = posterUrl;
   img.alt = makeText(d.title);
   img.loading = "lazy";
+
   img.onerror = ()=>{
    poster.innerHTML = '<div class="poster-placeholder">🎬</div>';
   };
+
   poster.appendChild(img);
  }else{
   poster.innerHTML = '<div class="poster-placeholder">🎬</div>';
@@ -445,9 +632,7 @@ function applyFilters(){
   const description = makeText(d.description).toLowerCase();
   const cat = makeText(d.category);
 
-  const langs = Array.isArray(d.languages)
-   ? d.languages.map(makeText)
-   : makeText(d.languages).split(",").map(x=>x.trim());
+  const langs = getLanguages(d.languages);
 
   const matchesSearch =
    !search ||
@@ -470,6 +655,20 @@ searchInput.addEventListener("input",applyFilters);
 categoryFilter.addEventListener("change",applyFilters);
 languageFilter.addEventListener("change",applyFilters);
 
+// ADD SAFE LINK BUTTON
+function addActionButton(container,url,label,secondary){
+ if(!url) return;
+
+ const link = document.createElement("a");
+ link.className = secondary ? "action-btn secondary" : "action-btn";
+ link.href = url;
+ link.target = "_blank";
+ link.rel = "noopener noreferrer";
+ link.textContent = label;
+
+ container.appendChild(link);
+}
+
 // SHOW DETAILS
 function showDetails(d){
  const modal = document.getElementById("detailsModal");
@@ -480,8 +679,10 @@ function showDetails(d){
   makeText(d.title) || "Untitled Drama";
 
  document.getElementById("modalMeta").textContent =
-  [makeText(d.category),makeText(d.rating) ? "⭐ "+makeText(d.rating) : ""]
-  .filter(Boolean).join(" • ");
+  [
+   makeText(d.category),
+   makeText(d.rating) ? "⭐ "+makeText(d.rating) : ""
+  ].filter(Boolean).join(" • ");
 
  document.getElementById("modalDescription").textContent =
   makeText(d.description) || "No description available.";
@@ -490,6 +691,7 @@ function showDetails(d){
   d.characters ? "Characters: "+makeText(d.characters) : "";
 
  const posterUrl = safeUrl(d.poster_url);
+
  poster.src = posterUrl || "";
  poster.style.display = posterUrl ? "block" : "none";
 
@@ -497,29 +699,11 @@ function showDetails(d){
 
  // WATCH BUTTON
  const watchUrl = safeUrl(d.telegram_url) || safeUrl(d.video_url);
-
- if(watchUrl){
-  const watch = document.createElement("a");
-  watch.className = "action-btn";
-  watch.href = watchUrl;
-  watch.target = "_blank";
-  watch.rel = "noopener noreferrer";
-  watch.textContent = "WATCH NOW ▶";
-  actions.appendChild(watch);
- }
+ addActionButton(actions,watchUrl,"WATCH NOW ▶",false);
 
  // DOWNLOAD BUTTON
  const downloadUrl = safeUrl(d.download_url);
-
- if(downloadUrl){
-  const download = document.createElement("a");
-  download.className = "action-btn secondary";
-  download.href = downloadUrl;
-  download.target = "_blank";
-  download.rel = "noopener noreferrer";
-  download.textContent = "DOWNLOAD ⬇";
-  actions.appendChild(download);
- }
+ addActionButton(actions,downloadUrl,"DOWNLOAD ⬇",true);
 
  if(!watchUrl && !downloadUrl){
   const message = document.createElement("span");
@@ -532,6 +716,7 @@ function showDetails(d){
  document.body.style.overflow = "hidden";
 }
 
+// CLOSE DETAILS
 function closeDetails(){
  document.getElementById("detailsModal").style.display = "none";
  document.body.style.overflow = "";
@@ -542,7 +727,10 @@ document.getElementById("detailsModal").addEventListener("click",function(e){
 });
 
 document.addEventListener("keydown",function(e){
- if(e.key === "Escape") closeDetails();
+ if(e.key === "Escape"){
+  closeDetails();
+  closeMenu();
+ }
 });
 
 // START WEBSITE
