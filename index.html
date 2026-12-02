@@ -13,7 +13,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--red:#e50914;--bg:#090b12;--panel:#151925}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:white;font-family:Arial,sans-serif;padding-bottom:70px}
+body{background:var(--bg);color:white;font-family:Arial,sans-serif;padding-bottom:100px}
 button,input{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
 header{height:65px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;background:#090b12;position:sticky;top:0;z-index:50;border-bottom:1px solid #242938}
 .logo{color:var(--red);font-size:23px;font-weight:900;letter-spacing:1px}
@@ -84,9 +84,27 @@ nav{display:flex;gap:24px}nav a{font-size:14px;color:#ddd}
 .comment-item strong{font-size:13px}.comment-item p{font-size:14px;color:#ddd;margin-top:5px;overflow-wrap:anywhere}
 .comment-form{display:flex;gap:8px;margin-top:13px}.comment-form input{min-width:0;flex:1;padding:12px;background:#0d111b;border:1px solid #343c4c;color:white;border-radius:8px}
 .comment-form button{background:var(--red);border:0;border-radius:8px;color:white;padding:0 15px}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:65px;z-index:80;display:flex;justify-content:space-around;align-items:center;background:#111621;border-top:1px solid #303746}
-.bottom-nav button{flex:1;height:100%;background:none;border:0;color:#aeb5c2;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;font-size:11px}
-.bottom-nav button span{font-size:20px}.bottom-nav button.active{color:#ff2634}
+
+/* PREMIUM GLASS BOTTOM NAVIGATION */
+.bottom-nav{
+ position:fixed;bottom:12px;left:12px;right:12px;height:72px;z-index:250;
+ display:flex;justify-content:space-around;align-items:center;
+ background:rgba(19,25,39,.96);backdrop-filter:blur(20px);
+ -webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.10);
+ border-radius:22px;box-shadow:0 8px 35px #0009;padding:5px;
+}
+.bottom-nav button{
+ flex:1;height:60px;position:relative;background:transparent;border:0;color:#929bad;
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ gap:5px;font-size:11px;font-weight:600;transition:transform .2s,color .2s;
+}
+.bottom-nav button span{font-size:22px;line-height:24px}
+.bottom-nav button.active{color:#ff2634}
+.bottom-nav button.active::after{
+ content:"";position:absolute;bottom:0;width:19px;height:3px;border-radius:10px;
+ background:#e50914;box-shadow:0 0 10px #e50914;
+}
+.bottom-nav button:active{transform:scale(.90)}
 footer{text-align:center;padding:30px 10px;color:#777;font-size:12px;border-top:1px solid #202737;margin-top:40px}
 @media(max-width:650px){
  header{height:58px}.logo{font-size:20px}nav{display:none;position:absolute;top:58px;left:0;right:0;padding:18px;background:#111621;flex-direction:column;gap:18px}
@@ -205,12 +223,13 @@ function escapeHTML(v){return safeText(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<
 function getLanguages(v){return Array.isArray(v)?v.join(", "):safeText(v)}
 function formatTime(seconds){if(!Number.isFinite(seconds))return "0:00";return Math.floor(seconds/60)+":"+String(Math.floor(seconds%60)).padStart(2,"0")}
 
-/* DRAMAS */
+/* DRAMAS: movie-category rows are excluded */
 async function loadDramas(){
  const grid=document.getElementById("dramaGrid");
- const {data,error}=await db.from("dramas").select("id,title,poster_url,telegram_url,download_url,category,rating,languages,video_url,description,characters").order("id",{ascending:false});
+ const {data,error}=await db.from("dramas").select("*").order("id",{ascending:false});
  if(error){grid.innerHTML='<div class="empty">Could not load dramas. Please refresh.</div>';console.error(error);return}
- allDramas=data||[];buildCategories();renderDramas();
+ allDramas=(data||[]).filter(d=>!safeText(d.category).toLowerCase().includes("movie"));
+ buildCategories();renderDramas();
 }
 function buildCategories(){
  const holder=document.getElementById("categoryFilters"),categories=[...new Set(allDramas.map(d=>d.category).filter(Boolean))];
@@ -234,12 +253,13 @@ function showDetails(id){
 }
 function closeDetails(){document.getElementById("detailsModal").classList.remove("show")}
 
-/* MOVIES: table columns expected: id,title,category,poster_url,video_url,telegram_url,download_url,languages,rating,description */
+/* MOVIES: reads from the same public dramas table, filtered by category containing "movie" */
 async function loadMovies(){
  const grid=document.getElementById("movieGrid");
- const {data,error}=await db.from("movies").select("id,title,category,poster_url,video_url,telegram_url,download_url,languages,rating,description").order("id",{ascending:false});
- if(error){console.error("Movie load error:",error);grid.innerHTML='<div class="empty">Could not load movies. Check the movies table column names and SELECT permission.</div>';return}
- allMovies=data||[];buildMovieCategories();renderMovies();
+ const {data,error}=await db.from("dramas").select("*").order("id",{ascending:false});
+ if(error){console.error("Movie load error:",error);grid.innerHTML='<div class="empty">Could not load movies. Please refresh.</div>';return}
+ allMovies=(data||[]).filter(m=>safeText(m.category).toLowerCase().includes("movie"));
+ buildMovieCategories();renderMovies();
 }
 function buildMovieCategories(){
  const holder=document.getElementById("movieCategories"),categories=[...new Set(allMovies.map(m=>m.category).filter(Boolean))];
