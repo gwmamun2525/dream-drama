@@ -226,14 +226,19 @@ function formatTime(seconds){if(!Number.isFinite(seconds))return "0:00";return M
 /* DRAMAS: movie-category rows are excluded */
 async function loadDramas(){
  const grid=document.getElementById("dramaGrid");
- const {data,error}=await db.from("dramas").select("*").order("id",{ascending:false});
- if(error){grid.innerHTML='<div class="empty">Could not load dramas. Please refresh.</div>';console.error(error);return}
- allDramas=(data||[]).filter(d=>!safeText(d.category).toLowerCase().includes("movie"));
- buildCategories();renderDramas();
+ try{
+  const {data,error}=await db.from("dramas").select("*").order("id",{ascending:false});
+  if(error){grid.innerHTML='<div class="empty">Could not load dramas. Please refresh.</div>';console.error(error);return}
+  allDramas=(data||[]).filter(d=>!safeText(d.category).toLowerCase().includes("movie"));
+  buildCategories();renderDramas();
+ }catch(e){
+  console.error(e);
+  grid.innerHTML='<div class="empty">Network error. Could not load dramas.</div>';
+ }
 }
 function buildCategories(){
  const holder=document.getElementById("categoryFilters"),categories=[...new Set(allDramas.map(d=>d.category).filter(Boolean))];
- holder.innerHTML='<button class="filter-btn active" onclick="setCategory(\\'All\\',this)">All</button>';
+ holder.innerHTML=`<button class="filter-btn active" onclick="setCategory('All',this)">All</button>`;
  categories.forEach(cat=>{const b=document.createElement("button");b.className="filter-btn";b.textContent=cat;b.onclick=()=>setCategory(cat,b);holder.appendChild(b)});
 }
 function setCategory(c,b){selectedCategory=c;document.querySelectorAll("#categoryFilters .filter-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderDramas()}
@@ -256,14 +261,19 @@ function closeDetails(){document.getElementById("detailsModal").classList.remove
 /* MOVIES: reads from the same public dramas table, filtered by category containing "movie" */
 async function loadMovies(){
  const grid=document.getElementById("movieGrid");
- const {data,error}=await db.from("dramas").select("*").order("id",{ascending:false});
- if(error){console.error("Movie load error:",error);grid.innerHTML='<div class="empty">Could not load movies. Please refresh.</div>';return}
- allMovies=(data||[]).filter(m=>safeText(m.category).toLowerCase().includes("movie"));
- buildMovieCategories();renderMovies();
+ try{
+  const {data,error}=await db.from("dramas").select("*").order("id",{ascending:false});
+  if(error){console.error("Movie load error:",error);grid.innerHTML='<div class="empty">Could not load movies. Please refresh.</div>';return}
+  allMovies=(data||[]).filter(m=>safeText(m.category).toLowerCase().includes("movie"));
+  buildMovieCategories();renderMovies();
+ }catch(e){
+  console.error(e);
+  grid.innerHTML='<div class="empty">Network error. Could not load movies.</div>';
+ }
 }
 function buildMovieCategories(){
  const holder=document.getElementById("movieCategories"),categories=[...new Set(allMovies.map(m=>m.category).filter(Boolean))];
- holder.innerHTML='<button class="filter-btn active" onclick="setMovieCategory(\\'All\\',this)">All</button>';
+ holder.innerHTML=`<button class="filter-btn active" onclick="setMovieCategory('All',this)">All</button>`;
  categories.forEach(cat=>{const b=document.createElement("button");b.className="filter-btn";b.textContent=cat;b.onclick=()=>setMovieCategory(cat,b);holder.appendChild(b)});
 }
 function setMovieCategory(c,b){selectedMovieCategory=c;document.querySelectorAll("#movieCategories .filter-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderMovies()}
@@ -283,9 +293,15 @@ function showMovieDetails(id){
 
 /* SHORT DRAMAS: GROUP EPISODES BY SERIES TITLE */
 async function loadShortDramas(){
- const grid=document.getElementById("seriesGrid"),{data,error}=await db.from("short_dramas").select("*").order("id",{ascending:true});
- if(error){console.error(error);grid.innerHTML='<div class="empty">Could not load Short Dramas.</div>';return}
- shortDramas=data||[];buildSeriesLibrary();
+ const grid=document.getElementById("seriesGrid");
+ try{
+  const {data,error}=await db.from("short_dramas").select("*").order("id",{ascending:true});
+  if(error){console.error(error);grid.innerHTML='<div class="empty">Could not load Short Dramas.</div>';return}
+  shortDramas=data||[];buildSeriesLibrary();
+ }catch(e){
+  console.error(e);
+  grid.innerHTML='<div class="empty">Network error. Could not load Short Dramas.</div>';
+ }
 }
 function buildSeriesLibrary(){
  const groups=new Map();
@@ -342,53 +358,4 @@ async function refreshShortCounts(id){
   db.from("short_drama_comments").select("id",{count:"exact",head:true}).eq("short_drama_id",id),
   db.from("short_drama_likes").select("id").eq("short_drama_id",id).eq("visitor_id",visitorId).maybeSingle()
  ]);
- const item=document.querySelector(`.short-item[data-id="${id}"]`);if(!item)return;
- item.querySelector(".like-count").textContent=likes.count||0;item.querySelector(".comment-count").textContent=comments.count||0;
- const btn=item.querySelector("[data-like]");btn.classList.toggle("liked",!!mine.data);btn.querySelector(".action-icon").textContent=mine.data?"♥":"♡";
-}
-async function toggleLike(id,button){
- button.disabled=true;
- const {data:existing,error}=await db.from("short_drama_likes").select("id").eq("short_drama_id",id).eq("visitor_id",visitorId).maybeSingle();
- if(error){alert("Like system error. Please try again.");button.disabled=false;return}
- const result=existing?await db.from("short_drama_likes").delete().eq("id",existing.id):await db.from("short_drama_likes").insert({short_drama_id:id,visitor_id:visitorId});
- if(result.error)alert("Could not update like. Please try again.");await refreshShortCounts(id);button.disabled=false;
-}
-function openComments(id){activeShortId=id;document.getElementById("commentsPanel").classList.add("open");loadComments(id)}
-function closeComments(){document.getElementById("commentsPanel").classList.remove("open")}
-async function loadComments(id){
- const list=document.getElementById("commentsList");list.innerHTML="<p style='color:#aaa'>Loading comments...</p>";
- const {data,error}=await db.from("short_drama_comments").select("id,username,comment,created_at").eq("short_drama_id",id).order("created_at",{ascending:false}).limit(100);
- if(error){list.innerHTML="<p>Could not load comments.</p>";return}
- if(!data||!data.length){list.innerHTML="<p style='color:#aaa'>No comments yet. Be the first!</p>";return}
- list.innerHTML=data.map(c=>`<div class="comment-item"><strong>${escapeHTML(c.username||"Viewer")}</strong><p>${escapeHTML(c.comment)}</p></div>`).join("");
-}
-async function sendComment(event){
- event.preventDefault();const name=document.getElementById("commentName").value.trim()||"Viewer",comment=document.getElementById("commentText").value.trim();if(!comment||!activeShortId)return;
- const submit=event.submitter;if(submit)submit.disabled=true;
- const {error}=await db.from("short_drama_comments").insert({short_drama_id:activeShortId,visitor_id:visitorId,username:name,comment});
- if(error){alert("Comment could not be sent. Please try again.");console.error(error)}else{document.getElementById("commentText").value="";await loadComments(activeShortId);await refreshShortCounts(activeShortId)}
- if(submit)submit.disabled=false;
-}
-async function shareShort(id){
- const d=shortDramas.find(x=>Number(x.id)===Number(id));if(!d)return;
- const shareData={title:d.title||"DREAM DRAMA",text:(d.title||"Short Drama")+" "+safeText(d.episode),url:window.location.href};
- try{if(navigator.share)await navigator.share(shareData);else if(navigator.clipboard){await navigator.clipboard.writeText(shareData.url);alert("Link copied!")}else prompt("Copy this link:",shareData.url)}catch(e){if(e.name!=="AbortError")console.error(e)}
-}
-
-/* NAVIGATION */
-function setActive(button){document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.remove("active"));if(button)button.classList.add("active")}
-function goHome(button){setActive(button);closeShorts();document.querySelector(".hero").style.display="flex";document.getElementById("dramas").style.display="block";document.getElementById("moviesSection").style.display="none";window.scrollTo({top:0,behavior:"smooth"})}
-function goDramas(button){setActive(button);closeShorts();document.querySelector(".hero").style.display="none";document.getElementById("dramas").style.display="block";document.getElementById("moviesSection").style.display="none";document.getElementById("dramas").scrollIntoView({behavior:"smooth"})}
-function goMovies(button){setActive(button);closeShorts();document.querySelector(".hero").style.display="none";document.getElementById("dramas").style.display="none";document.getElementById("moviesSection").style.display="block";window.scrollTo({top:0,behavior:"smooth"});if(!allMovies.length)loadMovies();else renderMovies()}
-function goSearch(button){setActive(button);closeShorts();document.querySelector(".hero").style.display="none";document.getElementById("moviesSection").style.display="none";document.getElementById("dramas").style.display="block";document.getElementById("dramas").scrollIntoView({behavior:"smooth"});document.getElementById("searchInput").focus()}
-function goDramasFromHeader(){closeMenu();goDramas(null)}
-function goMoviesFromHeader(){closeMenu();goMovies(null)}
-function toggleMenu(){document.getElementById("mainNav").classList.toggle("open")}
-function closeMenu(){document.getElementById("mainNav").classList.remove("open")}
-
-/* START */
-loadDramas();loadShortDramas();loadMovies();
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/dream-drama/sw.js").catch(e=>console.log(e)))}
-</script>
-</body>
-</html>
+ const item=document.queryS
