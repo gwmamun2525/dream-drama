@@ -62,12 +62,16 @@ nav{display:flex;gap:24px}nav a{font-size:14px;color:#ddd}
 .episode-card div{padding:10px;font-size:12px}.episode-card strong{display:block;font-size:13px;margin-bottom:5px}.episode-card span{color:#aaa}
 .short-player{display:none;position:absolute;inset:0;background:#000}.short-player.show{display:block}
 .short-feed{height:100%;width:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none}
-.short-feed::-webkit-scrollbar{display:none}.short-item{height:100%;width:100%;position:relative;scroll-snap-align:start;scroll-snap-stop:always;background:#000;overflow:hidden}
-.short-video{width:100%;height:100%;object-fit:contain;background:#000}
+.short-feed::-webkit-scrollbar{display:none}.short-item{height:100%;width:100%;position:relative;scroll-snap-align:start;scroll-snap-stop:always;background:#000;overflow:hidden;touch-action:manipulation}
+.short-video{width:100%;height:100%;object-fit:contain;background:#000;cursor:pointer;touch-action:manipulation}
 .short-gradient{position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#000c);pointer-events:none}
+.short-play-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;pointer-events:none;opacity:0;transition:opacity .2s ease;z-index:10}
+.short-play-icon.show{opacity:1}
+.short-seek-indicator{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.65);color:#fff;padding:10px 15px;border-radius:25px;font-size:14px;font-weight:bold;pointer-events:none;opacity:0;transition:opacity .2s ease;z-index:10}
+.short-seek-indicator.left{left:20px}.short-seek-indicator.right{right:20px}.short-seek-indicator.show{opacity:1}
 .short-player-top{position:absolute;top:0;left:0;right:0;z-index:15;padding:15px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#0009,transparent)}
 .short-player-top button{border:0;background:#ffffff25;color:white;border-radius:50%;width:40px;height:40px;font-size:22px}
-.short-player-top strong{font-size:16px}.short-details{position:absolute;left:16px;right:85px;bottom:62px;z-index:3}
+.short-player-top strong{font-size:16px}.short-details{position:absolute;left:16px;right:85px;bottom:62px;z-index:3;pointer-events:none}
 .short-details h3{font-size:18px;margin-bottom:7px}.short-details p{font-size:13px;color:#eee;line-height:1.5;max-height:65px;overflow:hidden}
 .short-actions{position:absolute;right:14px;bottom:105px;z-index:12;display:flex;flex-direction:column;gap:22px;align-items:center}
 .short-action{border:0;background:none;color:white;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;text-shadow:0 1px 5px #000}
@@ -327,17 +331,101 @@ function playSeries(index){
  if(!selectedSeries)return;currentEpisodes=selectedSeries.episodes;
  document.getElementById("episodePage").style.display="none";document.getElementById("shortPlayer").classList.add("show");document.getElementById("playerSeriesTitle").textContent=selectedSeries.title;
  const feed=document.getElementById("shortFeed");
- feed.innerHTML=currentEpisodes.map(d=>`<section class="short-item" data-id="${Number(d.id)}"><video class="short-video" src="${escapeHTML(d.video_url||"")}" ${d.poster_url?`poster="${escapeHTML(d.poster_url)}"`:""} playsinline webkit-playsinline muted loop preload="metadata"></video><div class="short-gradient"></div><div class="short-details"><h3>${escapeHTML(d.title||"Short Drama")}</h3><p>${escapeHTML(d.episode||"")}</p><p>${escapeHTML(d.description||"")}</p></div><div class="short-actions"><button class="short-action" data-like="${Number(d.id)}" onclick="toggleLike(${Number(d.id)},this)"><span class="action-icon">♡</span><span class="like-count">0</span></button><button class="short-action" onclick="openComments(${Number(d.id)})"><span class="action-icon">💬</span><span class="comment-count">0</span></button><button class="short-action" onclick="shareShort(${Number(d.id)})"><span class="action-icon">↗</span><span>Share</span></button></div><div class="short-timeline"><span class="short-time current-time">0:00</span><input type="range" class="video-seek" min="0" max="1000" value="0" step="1" aria-label="Seek video" disabled><span class="short-time duration-time">0:00</span></div></section>`).join("");
+ feed.innerHTML=currentEpisodes.map(d=>`<section class="short-item" data-id="${Number(d.id)}"><video class="short-video" src="${escapeHTML(d.video_url||"")}" ${d.poster_url?`poster="${escapeHTML(d.poster_url)}"`:""} playsinline webkit-playsinline muted loop preload="metadata"></video><div class="short-gradient"></div><div class="short-play-icon">▶</div><div class="short-seek-indicator left">⏪ -5s</div><div class="short-seek-indicator right">+5s ⏩</div><div class="short-details"><h3>${escapeHTML(d.title||"Short Drama")}</h3><p>${escapeHTML(d.episode||"")}</p><p>${escapeHTML(d.description||"")}</p></div><div class="short-actions"><button class="short-action" data-like="${Number(d.id)}" onclick="toggleLike(${Number(d.id)},this)"><span class="action-icon">♡</span><span class="like-count">0</span></button><button class="short-action" onclick="openComments(${Number(d.id)})"><span class="action-icon">💬</span><span class="comment-count">0</span></button><button class="short-action" onclick="shareShort(${Number(d.id)})"><span class="action-icon">↗</span><span>Share</span></button></div><div class="short-timeline"><span class="short-time current-time">0:00</span><input type="range" class="video-seek" min="0" max="1000" value="0" step="1" aria-label="Seek video" disabled><span class="short-time duration-time">0:00</span></div></section>`).join("");
  setupVideoControls();observeShortVideos();currentEpisodes.forEach(d=>refreshShortCounts(d.id));
  const first=feed.querySelector(".short-item");if(first)first.scrollIntoView();
 }
 function setupVideoControls(){
  document.querySelectorAll("#shortFeed .short-item").forEach(item=>{
-  const video=item.querySelector("video"),seek=item.querySelector(".video-seek"),current=item.querySelector(".current-time"),duration=item.querySelector(".duration-time");
-  function update(){if(!Number.isFinite(video.duration)||video.duration<=0)return;current.textContent=formatTime(video.currentTime);duration.textContent=formatTime(video.duration);if(!seek.matches(":active"))seek.value=String(Math.round(video.currentTime/video.duration*1000))}
+  const video=item.querySelector("video"),
+        seek=item.querySelector(".video-seek"),
+        current=item.querySelector(".current-time"),
+        duration=item.querySelector(".duration-time"),
+        playIcon=item.querySelector(".short-play-icon"),
+        rewindInd=item.querySelector(".short-seek-indicator.left"),
+        forwardInd=item.querySelector(".short-seek-indicator.right");
+  let isSeeking=false,tapTimer=null,lastTapTime=0,iconTimer=null,seekIndTimer=null;
+
+  function update(){
+   if(!Number.isFinite(video.duration)||video.duration<=0)return;
+   duration.textContent=formatTime(video.duration);
+   if(!isSeeking){
+    current.textContent=formatTime(video.currentTime);
+    seek.value=String(Math.round(video.currentTime/video.duration*1000));
+   }
+  }
+
+  function flashPlayIcon(symbol,stay){
+   clearTimeout(iconTimer);
+   playIcon.textContent=symbol;
+   playIcon.classList.add("show");
+   if(!stay){iconTimer=setTimeout(()=>playIcon.classList.remove("show"),500)}
+  }
+
+  function flashSeekIndicator(el){
+   rewindInd.classList.remove("show");
+   forwardInd.classList.remove("show");
+   el.classList.add("show");
+   clearTimeout(seekIndTimer);
+   seekIndTimer=setTimeout(()=>el.classList.remove("show"),500);
+  }
+
+  function togglePlayPause(){
+   if(video.paused){
+    video.play().catch(()=>{});
+    flashPlayIcon("❚❚",false);
+   }else{
+    video.pause();
+    flashPlayIcon("▶",true);
+   }
+  }
+
+  function handleDoubleTap(e){
+   const rect=video.getBoundingClientRect();
+   const tapX=(typeof e.clientX==="number"?e.clientX:rect.left+rect.width/2)-rect.left;
+   if(tapX>rect.width/2){
+    const maxT=Number.isFinite(video.duration)&&video.duration>0?video.duration:video.currentTime+5;
+    video.currentTime=Math.min(maxT,video.currentTime+5);
+    flashSeekIndicator(forwardInd);
+   }else{
+    video.currentTime=Math.max(0,video.currentTime-5);
+    flashSeekIndicator(rewindInd);
+   }
+   if(Number.isFinite(video.duration)&&video.duration>0){
+    current.textContent=formatTime(video.currentTime);
+    seek.value=String(Math.round(video.currentTime/video.duration*1000));
+   }
+  }
+
+  video.addEventListener("click",e=>{
+   const now=Date.now(),diff=now-lastTapTime;
+   if(diff>0&&diff<300){
+    clearTimeout(tapTimer);
+    tapTimer=null;
+    lastTapTime=now;
+    handleDoubleTap(e);
+   }else{
+    lastTapTime=now;
+    tapTimer=setTimeout(()=>{togglePlayPause();tapTimer=null},280);
+   }
+  });
+
+  video.addEventListener("play",()=>{if(playIcon.textContent==="▶")playIcon.classList.remove("show")});
   video.addEventListener("loadedmetadata",()=>{seek.disabled=false;duration.textContent=formatTime(video.duration);update()});
-  video.addEventListener("durationchange",update);video.addEventListener("timeupdate",update);
-  seek.addEventListener("input",()=>{if(Number.isFinite(video.duration)&&video.duration>0){video.currentTime=Number(seek.value)/1000*video.duration;current.textContent=formatTime(video.currentTime)}});
+  video.addEventListener("durationchange",update);
+  video.addEventListener("timeupdate",update);
+
+  seek.addEventListener("pointerdown",()=>{isSeeking=true});
+  seek.addEventListener("touchstart",()=>{isSeeking=true},{passive:true});
+  seek.addEventListener("input",()=>{
+   if(Number.isFinite(video.duration)&&video.duration>0){
+    video.currentTime=Number(seek.value)/1000*video.duration;
+    current.textContent=formatTime(video.currentTime);
+   }
+  });
+  seek.addEventListener("change",()=>{isSeeking=false});
+  seek.addEventListener("pointerup",()=>{isSeeking=false});
+  seek.addEventListener("touchend",()=>{isSeeking=false});
  });
 }
 function observeShortVideos(){
