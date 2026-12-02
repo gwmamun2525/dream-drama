@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#090b12">
 <meta name="description" content="DREAM DRAMA - Dramas, Movies and Short Dramas">
 <title>DREAM DRAMA | Premium Entertainment</title>
@@ -10,14 +10,19 @@
 <link rel="icon" href="/dream-drama/icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--red:#e50914;--bg:#090b12;--panel:#151925}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:white;font-family:Arial,sans-serif;padding-bottom:100px}
+body{background:var(--bg);color:white;font-family:Arial,sans-serif;padding-bottom:105px}
+body.shorts-open{overflow:hidden}
+body.short-video-open{overflow:hidden;padding-bottom:0}
+body.short-video-open .bottom-nav{display:none !important}
+body.short-video-open #shortsViewer{z-index:260}
 button,input{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+
 header{height:65px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;background:#090b12;position:sticky;top:0;z-index:50;border-bottom:1px solid #242938}
 .logo{color:var(--red);font-size:23px;font-weight:900;letter-spacing:1px}
-nav{display:flex;gap:24px}nav a{font-size:14px;color:#ddd}
+header nav{display:flex;gap:24px}header nav a{font-size:14px;color:#ddd}
 .menu-btn{display:none;background:none;border:0;color:white;font-size:27px}
 .hero{min-height:330px;padding:65px 7%;display:flex;align-items:center;background:linear-gradient(90deg,#090b12 5%,#090b12dd 40%,#090b1222),linear-gradient(0deg,#090b12,transparent),url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1400") center/cover}
 .hero-content{max-width:540px}.hero h1{font-size:42px;margin-bottom:14px}.hero p{color:#ddd;line-height:1.6;margin-bottom:20px}
@@ -42,79 +47,300 @@ nav{display:flex;gap:24px}nav a{font-size:14px;color:#ddd}
 .detail-description{color:#ddd;line-height:1.6;font-size:14px;margin:15px 0;white-space:pre-wrap}
 .detail-actions{display:flex;gap:10px;flex-wrap:wrap}.detail-actions a{display:inline-block;padding:11px 17px;border-radius:7px;background:var(--red);font-size:13px;font-weight:bold}
 .detail-actions a.download{background:#303746}
-/* SHORT DRAMA LIBRARY */
-#shortsViewer{display:none;position:fixed;inset:0;z-index:200;background:#090b12}#shortsViewer.open{display:block}
-.short-library{height:100%;overflow-y:auto;padding:75px 15px 25px}
-.short-library-header{position:absolute;top:0;left:0;right:0;height:60px;background:#111621;display:flex;align-items:center;padding:0 15px;gap:15px;z-index:10;border-bottom:1px solid #303746}
-.short-library-header button{background:#ffffff20;border:0;color:white;width:38px;height:38px;border-radius:50%;font-size:22px}
-.short-library-header h2{font-size:18px}.library-heading{font-size:21px;margin:8px 0 18px}.library-heading span{color:var(--red)}
-.series-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.series-card{background:#151925;border:1px solid #293142;border-radius:10px;overflow:hidden;cursor:pointer}
-.series-card img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#252b39}
-.series-info{padding:11px}.series-info h3{font-size:14px;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.series-info p{font-size:12px;color:#aab0bd}.series-open{display:block;width:100%;border:0;background:#e50914;color:white;border-radius:6px;padding:9px;margin-top:10px;font-size:12px;font-weight:bold}
-.episode-page{display:none;height:100%;overflow-y:auto;padding:75px 15px 25px}
-.episode-banner{display:flex;gap:14px;margin-bottom:22px;align-items:center}.episode-banner img{width:100px;height:130px;object-fit:cover;border-radius:8px;background:#252b39}
-.episode-banner h2{font-size:19px;margin-bottom:8px}.episode-banner p{font-size:12px;color:#aaa;line-height:1.5}
-.episode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
-.episode-card{background:#171d29;border:1px solid #303746;border-radius:8px;overflow:hidden;color:white;text-align:left}
-.episode-card img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#252b39}
-.episode-card div{padding:10px;font-size:12px}.episode-card strong{display:block;font-size:13px;margin-bottom:5px}.episode-card span{color:#aaa}
-.short-player{display:none;position:absolute;inset:0;background:#000}.short-player.show{display:block}
-.short-feed{height:100%;width:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none}
-.short-feed::-webkit-scrollbar{display:none}.short-item{height:100%;width:100%;position:relative;scroll-snap-align:start;scroll-snap-stop:always;background:#000;overflow:hidden;touch-action:manipulation}
-.short-video{width:100%;height:100%;object-fit:contain;background:#000;cursor:pointer;touch-action:manipulation}
-.short-gradient{position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#000c);pointer-events:none}
-.short-play-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;pointer-events:none;opacity:0;transition:opacity .2s ease;z-index:10}
-.short-play-icon.show{opacity:1}
-.short-seek-indicator{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.65);color:#fff;padding:10px 15px;border-radius:25px;font-size:14px;font-weight:bold;pointer-events:none;opacity:0;transition:opacity .2s ease;z-index:10}
-.short-seek-indicator.left{left:20px}.short-seek-indicator.right{right:20px}.short-seek-indicator.show{opacity:1}
-.short-player-top{position:absolute;top:0;left:0;right:0;z-index:15;padding:15px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#0009,transparent)}
-.short-player-top button{border:0;background:#ffffff25;color:white;border-radius:50%;width:40px;height:40px;font-size:22px}
-.short-player-top strong{font-size:16px}.short-details{position:absolute;left:16px;right:85px;bottom:62px;z-index:3;pointer-events:none}
-.short-details h3{font-size:18px;margin-bottom:7px}.short-details p{font-size:13px;color:#eee;line-height:1.5;max-height:65px;overflow:hidden}
-.short-actions{position:absolute;right:14px;bottom:105px;z-index:12;display:flex;flex-direction:column;gap:22px;align-items:center}
-.short-action{border:0;background:none;color:white;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;text-shadow:0 1px 5px #000}
-.action-icon{width:47px;height:47px;display:grid;place-items:center;background:#ffffff25;border-radius:50%;font-size:23px}
-.short-action.liked .action-icon{color:#ff304f}
-.short-timeline{position:absolute;bottom:10px;left:14px;right:14px;z-index:20;display:flex;align-items:center;gap:8px;color:white;font-size:11px;text-shadow:0 1px 4px #000}
-.short-timeline input{flex:1;min-width:0;height:5px;accent-color:#e50914;cursor:pointer;touch-action:pan-x}
-.short-time{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}.short-timeline input:disabled{opacity:.5}
-.comments-panel{display:none;position:fixed;inset:0;z-index:300;background:#0009;align-items:flex-end}.comments-panel.open{display:flex}
-.comments-box{width:100%;max-height:75vh;background:#171d29;border-radius:18px 18px 0 0;padding:18px;display:flex;flex-direction:column}
-.comments-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
-.comments-head button{background:none;color:white;border:0;font-size:25px}
-.comments-list{overflow-y:auto;min-height:100px;max-height:45vh}.comment-item{padding:10px 0;border-bottom:1px solid #303746}
-.comment-item strong{font-size:13px}.comment-item p{font-size:14px;color:#ddd;margin-top:5px;overflow-wrap:anywhere}
-.comment-form{display:flex;gap:8px;margin-top:13px}.comment-form input{min-width:0;flex:1;padding:12px;background:#0d111b;border:1px solid #343c4c;color:white;border-radius:8px}
-.comment-form button{background:var(--red);border:0;border-radius:8px;color:white;padding:0 15px}
 
-/* PREMIUM GLASS BOTTOM NAVIGATION */
+/* SHORT DRAMA VIEWER & FULL-SCREEN VIDEO PLAYER */
+#shortsViewer{
+ display:none;position:fixed;inset:0;width:100%;height:100vh;height:100dvh;
+ z-index:200;background:#090b12;overscroll-behavior:none;
+}
+#shortsViewer.open{display:block}
+.short-library{height:100%;overflow-y:auto;padding:74px 15px 112px}
+.short-library-header{
+ position:fixed;top:0;left:0;right:0;height:60px;background:rgba(17,22,33,.92);
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ display:flex;align-items:center;padding:0 15px;gap:14px;z-index:15;border-bottom:1px solid #262e40;
+}
+.short-library-header button{background:#ffffff1a;border:1px solid #ffffff1a;color:white;width:38px;height:38px;border-radius:50%;font-size:22px;display:grid;place-items:center}
+.short-library-header h2{font-size:17px;letter-spacing:.5px}
+.library-heading{font-size:21px;margin:8px 0 18px}.library-heading span{color:var(--red)}
+.series-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}
+.series-card{background:#151925;border:1px solid #293142;border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .2s}
+.series-card:active{transform:scale(.97)}
+.series-card img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#252b39}
+.series-info{padding:11px}.series-info h3{font-size:14px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.series-info p{font-size:12px;color:#aab0bd}
+.series-open{display:block;width:100%;border:0;background:var(--red);color:white;border-radius:7px;padding:9px;margin-top:10px;font-size:12px;font-weight:bold}
+
+.episode-page{display:none;height:100%;overflow-y:auto;padding:74px 15px 112px}
+.episode-banner{display:flex;gap:14px;margin-bottom:22px;align-items:center;background:#151925;padding:14px;border-radius:12px;border:1px solid #252c3d}
+.episode-banner img{width:92px;height:125px;object-fit:cover;border-radius:8px;background:#252b39;flex-shrink:0}
+.episode-banner h2{font-size:18px;margin-bottom:7px}.episode-banner p{font-size:12px;color:#aab0bd;line-height:1.5}
+.episode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.episode-card{background:#171d29;border:1px solid #303746;border-radius:10px;overflow:hidden;color:white;text-align:left;transition:border-color .2s}
+.episode-card:active{transform:scale(.97)}
+.episode-card img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#252b39}
+.episode-card div{padding:9px;font-size:12px}.episode-card strong{display:block;font-size:13px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.episode-card span{color:#ff4754;font-weight:600;font-size:11px}
+
+/* PREMIUM FULLSCREEN PLAYER */
+.short-player{display:none;position:fixed;inset:0;width:100%;height:100%;background:#000;z-index:20}
+.short-player.show{display:block}
+.short-feed{
+ height:100%;width:100%;overflow-y:auto;
+ scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none;
+}
+.short-feed::-webkit-scrollbar{display:none}
+.short-item{
+ height:100%;width:100%;position:relative;
+ scroll-snap-align:start;scroll-snap-stop:always;background:#000;overflow:hidden;
+ user-select:none;-webkit-user-select:none;
+}
+.short-video{width:100%;height:100%;object-fit:cover;background:#000;display:block;transition:object-fit .2s}
+.short-item.fit-contain .short-video{object-fit:contain}
+.short-tap-layer{position:absolute;inset:0;z-index:2}
+.short-gradient-top{position:absolute;top:0;left:0;right:0;height:110px;background:linear-gradient(#000b,transparent);pointer-events:none;z-index:3}
+.short-gradient{position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.88));pointer-events:none;z-index:3;transition:opacity .45s ease}
+.short-item.hide-details .short-gradient{opacity:.4}
+
+/* Top Glass Header inside Player */
+.short-player-top{
+ position:absolute;top:0;left:0;right:0;z-index:25;
+ padding:max(12px,env(safe-area-inset-top)) 14px 10px;
+ display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none;
+}
+.short-player-top > *{pointer-events:auto}
+.top-left-group{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.top-title-wrap{min-width:0}
+.top-title-wrap strong{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px #000}
+.top-title-wrap small{display:block;font-size:11px;color:#ff4754;font-weight:700;text-shadow:0 1px 4px #000}
+.top-right-group{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.glass-btn{
+ border:1px solid rgba(255,255,255,.18);background:rgba(15,18,28,.58);
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ color:white;border-radius:50%;width:38px;height:38px;
+ display:grid;place-items:center;font-size:18px;transition:transform .15s,background .2s,border-color .2s,box-shadow .2s;
+}
+.glass-btn:active{transform:scale(.9)}
+.glass-btn svg{width:19px;height:19px;display:block}
+
+/* PREMIUM SPEAKER BUTTON */
+.speaker-btn{
+ width:40px;height:40px;
+ background:rgba(15,18,28,.68);
+ border:1px solid rgba(255,255,255,.24);
+ box-shadow:0 4px 16px rgba(0,0,0,.45);
+}
+.speaker-btn.unmuted{
+ border-color:rgba(255,255,255,.38);
+ box-shadow:0 0 14px rgba(229,9,20,.38),inset 0 0 10px rgba(255,255,255,.06);
+}
+.speaker-btn.muted{
+ background:rgba(229,9,20,.24);
+ border-color:rgba(255,71,84,.65);
+ color:#ff7580;
+ box-shadow:0 0 12px rgba(229,9,20,.3);
+}
+.speaker-btn .wave-1,.speaker-btn .wave-2{
+ transform-origin:center;
+ animation:soundWave 1.4s ease-in-out infinite;
+}
+.speaker-btn .wave-2{animation-delay:.25s}
+@keyframes soundWave{
+ 0%,100%{opacity:1}
+ 50%{opacity:.32}
+}
+
+.pill-btn{
+ border:1px solid rgba(255,255,255,.2);background:rgba(15,18,28,.6);
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ color:white;border-radius:20px;height:34px;padding:0 11px;
+ font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px;
+}
+.pill-btn.active{background:rgba(229,9,20,.88);border-color:#ff3d47}
+
+/* Center Play/Pause + Spinner + Double Tap Heart */
+.center-indicator{
+ position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.7);
+ width:74px;height:74px;border-radius:50%;
+ background:rgba(0,0,0,.58);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);
+ color:white;display:grid;place-items:center;font-size:30px;
+ z-index:15;pointer-events:none;opacity:0;transition:opacity .18s,transform .18s;
+}
+.center-indicator.visible{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.video-spinner{
+ position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;
+ border:3px solid rgba(255,255,255,.22);border-top-color:var(--red);border-radius:50%;
+ animation:spin .75s linear infinite;z-index:14;pointer-events:none;display:none;
+}
+.short-item.buffering .video-spinner{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.heart-burst{
+ position:absolute;font-size:74px;color:#ff2d55;pointer-events:none;z-index:18;
+ transform:translate(-50%,-50%) scale(0);animation:heartPop .75s ease-out forwards;
+ filter:drop-shadow(0 4px 16px rgba(255,45,85,.6));
+}
+@keyframes heartPop{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-12deg)}
+ 25%{opacity:1;transform:translate(-50%,-50%) scale(1.18) rotate(8deg)}
+ 55%{opacity:1;transform:translate(-50%,-70%) scale(1) rotate(0deg)}
+ 100%{opacity:0;transform:translate(-50%,-135%) scale(1.25)}
+}
+
+/* Details (Auto-hide after 5 seconds) & Right Action Rail */
+.short-details{
+ position:absolute;left:15px;right:82px;bottom:58px;z-index:10;pointer-events:none;
+ opacity:1;transform:translateY(0);
+ transition:opacity .45s ease,transform .45s ease;
+}
+.short-item.hide-details .short-details{
+ opacity:0;transform:translateY(14px);
+}
+.ep-badge{
+ display:inline-block;background:rgba(229,9,20,.9);color:white;
+ font-size:11px;font-weight:700;padding:3px 9px;border-radius:5px;margin-bottom:7px;
+}
+.short-details h3{font-size:17px;margin-bottom:5px;text-shadow:0 1px 6px #000}
+.short-details p{font-size:13px;color:#e5e7eb;line-height:1.45;max-height:58px;overflow:hidden;text-shadow:0 1px 4px #000}
+
+.short-actions{
+ position:absolute;right:12px;bottom:74px;z-index:18;
+ display:flex;flex-direction:column;gap:16px;align-items:center;
+}
+.short-action{
+ border:0;background:none;color:white;display:flex;flex-direction:column;
+ align-items:center;gap:4px;font-size:11px;font-weight:600;text-shadow:0 1px 5px #000;
+}
+.action-icon{
+ width:46px;height:46px;display:grid;place-items:center;
+ background:rgba(15,18,28,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ border:1px solid rgba(255,255,255,.16);border-radius:50%;font-size:21px;
+ transition:transform .18s,background .2s;
+}
+.action-icon svg{width:21px;height:21px;display:block}
+.short-action:active .action-icon{transform:scale(.86)}
+.short-action.liked .action-icon{color:#ff2d55;background:rgba(255,45,85,.18);border-color:rgba(255,45,85,.5)}
+
+/* Premium Red-Fill Seekbar */
+.short-timeline{
+ position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:14px;right:14px;z-index:25;
+ display:flex;align-items:center;gap:10px;color:#f3f4f6;font-size:11px;font-weight:600;
+ text-shadow:0 1px 4px #000;
+}
+.short-time{min-width:35px;text-align:center;font-variant-numeric:tabular-nums}
+.video-seek{
+ -webkit-appearance:none;appearance:none;flex:1;min-width:0;height:4px;border-radius:99px;
+ outline:none;cursor:pointer;touch-action:none;--progress:0%;
+ background:linear-gradient(to right,#e50914 var(--progress),rgba(255,255,255,.3) var(--progress));
+ transition:height .15s;
+}
+.video-seek:active{height:7px}
+.video-seek::-webkit-slider-thumb{
+ -webkit-appearance:none;appearance:none;width:13px;height:13px;border-radius:50%;
+ background:#fff;box-shadow:0 0 8px rgba(229,9,20,.9);border:2px solid #e50914;
+}
+.video-seek::-moz-range-thumb{
+ width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid #e50914;
+}
+.video-seek:disabled{opacity:.45}
+
+/* Bottom Sheets: Comments & In-Player Episode Drawer */
+.comments-panel,.ep-drawer{
+ display:none;position:fixed;inset:0;z-index:320;background:rgba(0,0,0,.68);
+ backdrop-filter:blur(4px);align-items:flex-end;
+}
+.comments-panel.open,.ep-drawer.open{display:flex}
+.comments-box,.ep-drawer-box{
+ width:100%;max-height:74vh;background:#151a26;border-radius:20px 20px 0 0;
+ padding:18px;display:flex;flex-direction:column;border-top:1px solid #2b3347;
+}
+.comments-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.comments-head button{background:#ffffff15;color:white;border:0;width:32px;height:32px;border-radius:50%;font-size:20px}
+.comments-list{overflow-y:auto;min-height:100px;max-height:45vh}
+.comment-item{padding:10px 0;border-bottom:1px solid #2b3347}
+.comment-item strong{font-size:13px;color:#fff}.comment-item p{font-size:14px;color:#d1d5db;margin-top:4px;overflow-wrap:anywhere}
+.comment-form{display:flex;gap:8px;margin-top:13px}
+.comment-form input{min-width:0;flex:1;padding:11px 12px;background:#0d111b;border:1px solid #343c4c;color:white;border-radius:8px;outline:none}
+.comment-form button{background:var(--red);border:0;border-radius:8px;color:white;padding:0 16px;font-weight:bold}
+.drawer-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;overflow-y:auto;padding-bottom:10px}
+.drawer-ep-btn{
+ padding:11px 6px;border-radius:9px;border:1px solid #2c3448;background:#1c2333;
+ color:#e5e7eb;font-size:12px;font-weight:600;text-align:center;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.drawer-ep-btn.active{background:var(--red);border-color:var(--red);color:#fff}
+
+/* Toast Notification */
+.toast{
+ position:fixed;top:72px;left:50%;transform:translateX(-50%) translateY(-12px);
+ background:rgba(20,25,38,.94);color:#fff;padding:9px 16px;border-radius:20px;
+ font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.15);
+ z-index:400;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ULTRA-PREMIUM FLOATING GLASS BOTTOM NAVIGATION */
 .bottom-nav{
- position:fixed;bottom:12px;left:12px;right:12px;height:72px;z-index:250;
- display:flex;justify-content:space-around;align-items:center;
- background:rgba(19,25,39,.96);backdrop-filter:blur(20px);
- -webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.10);
- border-radius:22px;box-shadow:0 8px 35px #0009;padding:5px;
+ position:fixed;
+ top:auto;
+ bottom:max(12px,env(safe-area-inset-bottom));
+ left:12px;right:12px;max-width:480px;margin:0 auto;height:74px;z-index:250;
+ display:flex;flex-direction:row;justify-content:space-around;align-items:center;gap:4px;
+ background:linear-gradient(180deg,rgba(25,31,48,.90),rgba(12,16,26,.96));
+ backdrop-filter:blur(24px) saturate(160%);
+ -webkit-backdrop-filter:blur(24px) saturate(160%);
+ border:1px solid rgba(255,255,255,.13);
+ border-radius:26px;
+ box-shadow:0 14px 40px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.12);
+ padding:6px 8px;
 }
 .bottom-nav button{
- flex:1;height:60px;position:relative;background:transparent;border:0;color:#929bad;
+ flex:1;height:100%;position:relative;background:transparent;border:0;color:#8e98ad;
  display:flex;flex-direction:column;justify-content:center;align-items:center;
- gap:5px;font-size:11px;font-weight:600;transition:transform .2s,color .2s;
+ gap:4px;padding:0;min-width:0;
+ transition:color .25s ease,transform .2s cubic-bezier(.34,1.56,.64,1);
 }
-.bottom-nav button span{font-size:22px;line-height:24px}
-.bottom-nav button.active{color:#ff2634}
+.nav-icon-wrap{
+ width:42px;height:32px;border-radius:14px;
+ display:grid;place-items:center;
+ border:1px solid transparent;
+ transition:transform .28s cubic-bezier(.34,1.56,.64,1),background .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+.nav-icon-wrap svg{width:20px;height:20px;display:block;transition:transform .25s ease}
+.nav-fill{fill:transparent;transition:fill .25s ease}
+.nav-label{
+ font-size:10.5px;font-weight:600;letter-spacing:.15px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+ transition:color .25s ease,transform .25s ease;
+}
+.bottom-nav button:hover{color:#d3dae8}
+.bottom-nav button:active{transform:scale(.92)}
+.bottom-nav button.active{color:#ff3d47}
+.bottom-nav button.active .nav-icon-wrap{
+ transform:translateY(-2px);
+ background:linear-gradient(135deg,rgba(229,9,20,.28),rgba(229,9,20,.10));
+ border-color:rgba(255,61,71,.42);
+ box-shadow:0 4px 16px rgba(229,9,20,.34),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.bottom-nav button.active .nav-icon-wrap svg{transform:scale(1.06)}
+.bottom-nav button.active .nav-fill{fill:rgba(229,9,20,.26)}
+.bottom-nav button.active .nav-label{color:#ffffff;font-weight:700}
 .bottom-nav button.active::after{
- content:"";position:absolute;bottom:0;width:19px;height:3px;border-radius:10px;
- background:#e50914;box-shadow:0 0 10px #e50914;
+ content:"";position:absolute;bottom:1px;width:16px;height:3px;border-radius:99px;
+ background:linear-gradient(90deg,#ff4754,#e50914);
+ box-shadow:0 0 10px #e50914,0 0 4px #ff4754;
 }
-.bottom-nav button:active{transform:scale(.90)}
+
 footer{text-align:center;padding:30px 10px;color:#777;font-size:12px;border-top:1px solid #202737;margin-top:40px}
+
 @media(max-width:650px){
- header{height:58px}.logo{font-size:20px}nav{display:none;position:absolute;top:58px;left:0;right:0;padding:18px;background:#111621;flex-direction:column;gap:18px}
- nav.open{display:flex}.menu-btn{display:block}.hero{min-height:280px;padding:45px 6%}.hero h1{font-size:31px}
+ header{height:58px}.logo{font-size:20px}
+ header nav{display:none;position:absolute;top:58px;left:0;right:0;padding:18px;background:#111621;flex-direction:column;gap:18px}
+ header nav.open{display:flex}.menu-btn{display:block}.hero{min-height:280px;padding:45px 6%}.hero h1{font-size:31px}
  .container{padding:22px 4%}.drama-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
  .detail-top img{width:105px;height:155px}.detail-text h2{font-size:18px}
+ .series-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .drawer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .bottom-nav{left:10px;right:10px;height:70px;border-radius:24px;padding:5px 6px}
+ .nav-label{font-size:10px}
 }
 </style>
 </head>
@@ -174,22 +400,44 @@ footer{text-align:center;padding:30px 10px;color:#777;font-size:12px;border-top:
  <div class="modal-box"><button class="close-modal" onclick="closeDetails()">×</button><div id="detailsContent"></div></div>
 </div>
 
+<!-- SHORT DRAMA VIEWER -->
 <div id="shortsViewer">
  <div class="short-library" id="shortLibrary">
   <div class="short-library-header"><button onclick="closeShorts()">‹</button><h2>SHORT DRAMA</h2></div>
   <h2 class="library-heading">All <span>Short Dramas</span></h2>
   <div class="series-grid" id="seriesGrid"><div class="empty">Loading Short Dramas...</div></div>
  </div>
+
  <div class="episode-page" id="episodePage">
   <div class="short-library-header"><button onclick="backToSeries()">‹</button><h2>Episodes</h2></div>
-  <div id="episodeDetails"></div><div class="episode-grid" id="episodeGrid"></div>
+  <div id="episodeDetails"></div>
+  <div class="episode-grid" id="episodeGrid"></div>
  </div>
+
  <div class="short-player" id="shortPlayer">
-  <div class="short-player-top"><button onclick="backToEpisodes()">‹</button><strong id="playerSeriesTitle">SHORT DRAMA</strong><button onclick="toggleShortMute()" id="muteBtn">🔇</button></div>
+  <div class="short-player-top">
+   <div class="top-left-group">
+    <button class="glass-btn" onclick="backToEpisodes()" title="Back">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="top-title-wrap">
+     <strong id="playerSeriesTitle">SHORT DRAMA</strong>
+     <small id="playerEpisodeLabel">Episode 1</small>
+    </div>
+   </div>
+   <div class="top-right-group">
+    <button class="pill-btn active" id="autoNextBtn" onclick="toggleAutoNext()" title="Auto Next Episode">Auto</button>
+    <button class="pill-btn" id="speedBtn" onclick="cycleSpeed()" title="Playback Speed">1x</button>
+    <button class="pill-btn" id="fitBtn" onclick="toggleFitMode()" title="Fit / Fill">Fill</button>
+    <button class="glass-btn speaker-btn unmuted" onclick="toggleShortMute()" id="muteBtn" title="Mute/Unmute" aria-label="Toggle sound"></button>
+    <button class="glass-btn" onclick="toggleFullscreen()" id="fsBtn" title="Fullscreen" aria-label="Fullscreen"></button>
+   </div>
+  </div>
   <div class="short-feed" id="shortFeed"></div>
  </div>
 </div>
 
+<!-- COMMENTS SHEET -->
 <div class="comments-panel" id="commentsPanel" onclick="if(event.target===this)closeComments()">
  <div class="comments-box">
   <div class="comments-head"><h3>Comments</h3><button onclick="closeComments()">×</button></div>
@@ -202,12 +450,67 @@ footer{text-align:center;padding:30px 10px;color:#777;font-size:12px;border-top:
  </div>
 </div>
 
-<div class="bottom-nav">
- <button class="active" onclick="goHome(this)"><span>⌂</span>Home</button>
- <button onclick="goDramas(this)"><span>🎭</span>Dramas</button>
- <button onclick="goMovies(this)"><span>🍿</span>Movies</button>
- <button onclick="openShorts(this)"><span>▶</span>Short Drama</button>
- <button onclick="goSearch(this)"><span>⌕</span>Search</button>
+<!-- IN-PLAYER EPISODE PICKER DRAWER -->
+<div class="ep-drawer" id="epDrawer" onclick="if(event.target===this)closeEpisodeDrawer()">
+ <div class="ep-drawer-box">
+  <div class="comments-head"><h3 id="drawerTitle">All Episodes</h3><button onclick="closeEpisodeDrawer()">×</button></div>
+  <div class="drawer-grid" id="drawerGrid"></div>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- PREMIUM BOTTOM NAVIGATION -->
+<div class="bottom-nav" role="navigation" aria-label="Main navigation">
+ <button class="active" onclick="goHome(this)">
+  <span class="nav-icon-wrap">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path class="nav-fill" d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5H15v-6.5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v6.5H4.5A1.5 1.5 0 0 1 3 20z"/>
+   </svg>
+  </span>
+  <span class="nav-label">Home</span>
+ </button>
+ <button onclick="goDramas(this)">
+  <span class="nav-icon-wrap">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect class="nav-fill" x="2.5" y="6" width="19" height="14" rx="3"/>
+    <path d="M8 3l4 3 4-3"/>
+    <polygon points="10.5 10.5 15.2 13 10.5 15.5 10.5 10.5" fill="currentColor" stroke="none"/>
+   </svg>
+  </span>
+  <span class="nav-label">Dramas</span>
+ </button>
+ <button onclick="goMovies(this)">
+  <span class="nav-icon-wrap">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5V9H4V6.5z"/>
+    <path class="nav-fill" d="M4 9h16v8.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5V9z"/>
+    <line x1="9" y1="4" x2="7" y2="9"/>
+    <line x1="15" y1="4" x2="13" y2="9"/>
+   </svg>
+  </span>
+  <span class="nav-label">Movies</span>
+ </button>
+ <button onclick="openShorts(this)">
+  <span class="nav-icon-wrap">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect class="nav-fill" x="6" y="2.5" width="12" height="19" rx="3.2"/>
+    <polygon points="10.5 9 15.5 12 10.5 15 10.5 9" fill="currentColor" stroke="none"/>
+    <line x1="2.5" y1="7" x2="2.5" y2="17"/>
+    <line x1="21.5" y1="7" x2="21.5" y2="17"/>
+   </svg>
+  </span>
+  <span class="nav-label">Short Drama</span>
+ </button>
+ <button onclick="goSearch(this)">
+  <span class="nav-icon-wrap">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <circle class="nav-fill" cx="11" cy="11" r="7"/>
+    <line x1="20.5" y1="20.5" x2="16.1" y2="16.1"/>
+   </svg>
+  </span>
+  <span class="nav-label">Search</span>
+ </button>
 </div>
 
 <script>
@@ -215,9 +518,22 @@ const SUPABASE_URL="https://ttvtynwgallibtwwjsyq.supabase.co";
 const SUPABASE_KEY="sb_publishable_HFoXIAa_n_c3dw2qZPT7Pw_OOwk-XxB";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+/* PREMIUM SVG ICONS */
+const SPEAKER_ON_SVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.25"/><path class="wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path class="wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+const SPEAKER_OFF_SVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.2"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>`;
+const FS_ENTER_SVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+const FS_EXIT_SVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+const HEART_OUTLINE_SVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+const HEART_FILLED_SVG=`<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+const COMMENT_SVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`;
+const EPISODES_SVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>`;
+const SHARE_SVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`;
+
 let allDramas=[],selectedCategory="All",selectedLanguage="All";
 let allMovies=[],selectedMovieCategory="All",selectedMovieLanguage="All";
-let shortDramas=[],shortSeries=[],selectedSeries=null,currentEpisodes=[],activeShortId=null,isMuted=true,shortObserver=null;
+let shortDramas=[],shortSeries=[],selectedSeries=null,currentEpisodes=[],activeShortId=null,activeEpIndex=0;
+let isMuted=false,autoNext=true,fitContain=false,playbackRate=1,shortObserver=null,toastTimer=null;
+const speeds=[1,1.25,1.5,2];
 
 let visitorId=localStorage.getItem("dream_drama_visitor_id");
 if(!visitorId){visitorId=crypto.randomUUID?crypto.randomUUID():"visitor-"+Date.now()+"-"+Math.random();localStorage.setItem("dream_drama_visitor_id",visitorId)}
@@ -226,8 +542,36 @@ function safeText(v){return v===null||v===undefined?"":String(v)}
 function escapeHTML(v){return safeText(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function getLanguages(v){return Array.isArray(v)?v.join(", "):safeText(v)}
 function formatTime(seconds){if(!Number.isFinite(seconds))return "0:00";return Math.floor(seconds/60)+":"+String(Math.floor(seconds%60)).padStart(2,"0")}
+function showToast(msg){
+ const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2000);
+}
+function updateSpeakerUI(){
+ const btn=document.getElementById("muteBtn");
+ if(!btn)return;
+ btn.innerHTML=isMuted?SPEAKER_OFF_SVG:SPEAKER_ON_SVG;
+ btn.classList.toggle("muted",isMuted);
+ btn.classList.toggle("unmuted",!isMuted);
+}
+function updateFullscreenUI(){
+ const fsBtn=document.getElementById("fsBtn");
+ if(fsBtn)fsBtn.innerHTML=document.fullscreenElement?FS_EXIT_SVG:FS_ENTER_SVG;
+}
 
-/* DRAMAS: movie-category rows are excluded */
+/* AUTO-HIDE TITLE & DESCRIPTION AFTER 5 SECONDS */
+function showDetailsTemporarily(item){
+ if(!item)return;
+ item.classList.remove("hide-details");
+ if(item._hideTimer)clearTimeout(item._hideTimer);
+ item._hideTimer=setTimeout(()=>{
+  const vid=item.querySelector("video");
+  if(vid&&!vid.paused){
+   item.classList.add("hide-details");
+  }
+ },5000);
+}
+
+/* DRAMAS */
 async function loadDramas(){
  const grid=document.getElementById("dramaGrid");
  try{
@@ -262,7 +606,7 @@ function showDetails(id){
 }
 function closeDetails(){document.getElementById("detailsModal").classList.remove("show")}
 
-/* MOVIES: reads from the same public dramas table, filtered by category containing "movie" */
+/* MOVIES */
 async function loadMovies(){
  const grid=document.getElementById("movieGrid");
  try{
@@ -295,7 +639,7 @@ function showMovieDetails(id){
  document.getElementById("detailsModal").classList.add("show");
 }
 
-/* SHORT DRAMAS: GROUP EPISODES BY SERIES TITLE */
+/* SHORT DRAMAS */
 async function loadShortDramas(){
  const grid=document.getElementById("seriesGrid");
  try{
@@ -321,125 +665,308 @@ function renderSeriesLibrary(){
 }
 function openSeries(index){
  selectedSeries=shortSeries[index];if(!selectedSeries)return;
- document.getElementById("shortLibrary").style.display="none";document.getElementById("episodePage").style.display="block";document.getElementById("shortPlayer").classList.remove("show");
+ document.body.classList.remove("short-video-open");
+ document.getElementById("shortLibrary").style.display="none";
+ document.getElementById("episodePage").style.display="block";
+ document.getElementById("shortPlayer").classList.remove("show");
  const poster=selectedSeries.poster_url;
- document.getElementById("episodeDetails").innerHTML=`<div class="episode-banner"><img src="${escapeHTML(poster||"")}" alt="${escapeHTML(selectedSeries.title)}"><div><h2>${escapeHTML(selectedSeries.title)}</h2><p>${selectedSeries.episodes.length} Episodes available</p><p>Choose an episode to watch</p></div></div>`;
+ document.getElementById("episodeDetails").innerHTML=`<div class="episode-banner"><img src="${escapeHTML(poster||"")}" alt="${escapeHTML(selectedSeries.title)}"><div><h2>${escapeHTML(selectedSeries.title)}</h2><p>${selectedSeries.episodes.length} Episodes available</p><p>Tap any episode to watch in fullscreen</p></div></div>`;
  const grid=document.getElementById("episodeGrid");
- grid.innerHTML=selectedSeries.episodes.map((ep,i)=>`<button class="episode-card" onclick="playSeries(${i})"><img src="${escapeHTML(ep.poster_url||poster||"")}" alt="" loading="lazy"><div><strong>${escapeHTML(ep.episode||"Episode "+(i+1))}</strong><span>▶ Watch now</span></div></button>`).join("");
+ grid.innerHTML=selectedSeries.episodes.map((ep,i)=>`<button class="episode-card" onclick="playSeries(${i})"><img src="${escapeHTML(ep.poster_url||poster||"")}" alt="" loading="lazy"><div><strong>${escapeHTML(ep.episode||"Episode "+(i+1))}</strong><span>▶ Watch</span></div></button>`).join("");
 }
 function playSeries(index){
- if(!selectedSeries)return;currentEpisodes=selectedSeries.episodes;
- document.getElementById("episodePage").style.display="none";document.getElementById("shortPlayer").classList.add("show");document.getElementById("playerSeriesTitle").textContent=selectedSeries.title;
+ if(!selectedSeries)return;
+ currentEpisodes=selectedSeries.episodes;
+ activeEpIndex=Math.max(0,Math.min(index,currentEpisodes.length-1));
+ document.body.classList.add("short-video-open");
+ document.getElementById("episodePage").style.display="none";
+ document.getElementById("shortPlayer").classList.add("show");
+ document.getElementById("playerSeriesTitle").textContent=selectedSeries.title;
+ updateSpeakerUI();
+ updateFullscreenUI();
+ document.getElementById("speedBtn").textContent=playbackRate+"x";
+ document.getElementById("fitBtn").textContent=fitContain?"Fit":"Fill";
+
  const feed=document.getElementById("shortFeed");
- feed.innerHTML=currentEpisodes.map(d=>`<section class="short-item" data-id="${Number(d.id)}"><video class="short-video" src="${escapeHTML(d.video_url||"")}" ${d.poster_url?`poster="${escapeHTML(d.poster_url)}"`:""} playsinline webkit-playsinline muted loop preload="metadata"></video><div class="short-gradient"></div><div class="short-play-icon">▶</div><div class="short-seek-indicator left">⏪ -5s</div><div class="short-seek-indicator right">+5s ⏩</div><div class="short-details"><h3>${escapeHTML(d.title||"Short Drama")}</h3><p>${escapeHTML(d.episode||"")}</p><p>${escapeHTML(d.description||"")}</p></div><div class="short-actions"><button class="short-action" data-like="${Number(d.id)}" onclick="toggleLike(${Number(d.id)},this)"><span class="action-icon">♡</span><span class="like-count">0</span></button><button class="short-action" onclick="openComments(${Number(d.id)})"><span class="action-icon">💬</span><span class="comment-count">0</span></button><button class="short-action" onclick="shareShort(${Number(d.id)})"><span class="action-icon">↗</span><span>Share</span></button></div><div class="short-timeline"><span class="short-time current-time">0:00</span><input type="range" class="video-seek" min="0" max="1000" value="0" step="1" aria-label="Seek video" disabled><span class="short-time duration-time">0:00</span></div></section>`).join("");
- setupVideoControls();observeShortVideos();currentEpisodes.forEach(d=>refreshShortCounts(d.id));
- const first=feed.querySelector(".short-item");if(first)first.scrollIntoView();
+ feed.innerHTML=currentEpisodes.map((d,i)=>`
+  <section class="short-item ${fitContain?"fit-contain":""}" data-id="${Number(d.id)}" data-index="${i}">
+   <video class="short-video" src="${escapeHTML(d.video_url||"")}" ${d.poster_url?`poster="${escapeHTML(d.poster_url)}"`:""} playsinline webkit-playsinline preload="metadata"></video>
+   <div class="short-tap-layer"></div>
+   <div class="short-gradient-top"></div>
+   <div class="short-gradient"></div>
+   <div class="video-spinner"></div>
+   <div class="center-indicator">▶</div>
+   <div class="short-details">
+    <span class="ep-badge">${escapeHTML(d.episode||"Episode "+(i+1))}</span>
+    <h3>${escapeHTML(d.title||"Short Drama")}</h3>
+    <p>${escapeHTML(d.description||"")}</p>
+   </div>
+   <div class="short-actions">
+    <button class="short-action" data-like="${Number(d.id)}" onclick="toggleLike(${Number(d.id)},this)"><span class="action-icon">${HEART_OUTLINE_SVG}</span><span class="like-count">0</span></button>
+    <button class="short-action" onclick="openComments(${Number(d.id)})"><span class="action-icon">${COMMENT_SVG}</span><span class="comment-count">0</span></button>
+    <button class="short-action" onclick="openEpisodeDrawer()"><span class="action-icon">${EPISODES_SVG}</span><span>Episodes</span></button>
+    <button class="short-action" onclick="shareShort(${Number(d.id)})"><span class="action-icon">${SHARE_SVG}</span><span>Share</span></button>
+   </div>
+   <div class="short-timeline">
+    <span class="short-time current-time">0:00</span>
+    <input type="range" class="video-seek" min="0" max="1000" value="0" step="1" aria-label="Seek video" disabled>
+    <span class="short-time duration-time">0:00</span>
+   </div>
+  </section>`).join("");
+
+ setupVideoControls();
+ observeShortVideos();
+ currentEpisodes.forEach(d=>refreshShortCounts(d.id));
+
+ const items=feed.querySelectorAll(".short-item");
+ if(items[activeEpIndex]){
+  items[activeEpIndex].scrollIntoView({behavior:"auto"});
+  const firstVideo=items[activeEpIndex].querySelector("video");
+  updatePlayerHeader(activeEpIndex);
+  showDetailsTemporarily(items[activeEpIndex]);
+  tryPlayVideo(firstVideo);
+ }
+}
+function updatePlayerHeader(idx){
+ activeEpIndex=idx;
+ const ep=currentEpisodes[idx];
+ if(ep){
+  activeShortId=Number(ep.id);
+  document.getElementById("playerEpisodeLabel").textContent=ep.episode||("Episode "+(idx+1));
+ }
+}
+function tryPlayVideo(video){
+ if(!video)return;
+ video.playbackRate=playbackRate;
+ video.muted=isMuted;
+ const p=video.play();
+ if(p&&p.catch){
+  p.catch(()=>{
+   isMuted=true;
+   video.muted=true;
+   updateSpeakerUI();
+   video.play().catch(()=>{});
+  });
+ }
 }
 function setupVideoControls(){
- document.querySelectorAll("#shortFeed .short-item").forEach(item=>{
-  const video=item.querySelector("video"),
-        seek=item.querySelector(".video-seek"),
-        current=item.querySelector(".current-time"),
-        duration=item.querySelector(".duration-time"),
-        playIcon=item.querySelector(".short-play-icon"),
-        rewindInd=item.querySelector(".short-seek-indicator.left"),
-        forwardInd=item.querySelector(".short-seek-indicator.right");
-  let isSeeking=false,tapTimer=null,lastTapTime=0,iconTimer=null,seekIndTimer=null;
+ const items=document.querySelectorAll("#shortFeed .short-item");
+ items.forEach((item,idx)=>{
+  const video=item.querySelector("video");
+  const tapLayer=item.querySelector(".short-tap-layer");
+  const indicator=item.querySelector(".center-indicator");
+  const seek=item.querySelector(".video-seek");
+  const current=item.querySelector(".current-time");
+  const duration=item.querySelector(".duration-time");
+  let indTimer=null,tapTimer=null,lastTap=0;
 
-  function update(){
+  function flashIndicator(icon,persist){
+   indicator.textContent=icon;
+   indicator.classList.add("visible");
+   clearTimeout(indTimer);
+   if(!persist)indTimer=setTimeout(()=>indicator.classList.remove("visible"),550);
+  }
+  function updateSeekUI(){
    if(!Number.isFinite(video.duration)||video.duration<=0)return;
+   const pct=Math.min(100,Math.max(0,(video.currentTime/video.duration)*100));
+   current.textContent=formatTime(video.currentTime);
    duration.textContent=formatTime(video.duration);
-   if(!isSeeking){
-    current.textContent=formatTime(video.currentTime);
-    seek.value=String(Math.round(video.currentTime/video.duration*1000));
+   if(!seek.matches(":active")){
+    seek.value=String(Math.round(pct*10));
+    seek.style.setProperty("--progress",pct+"%");
    }
   }
 
-  function flashPlayIcon(symbol,stay){
-   clearTimeout(iconTimer);
-   playIcon.textContent=symbol;
-   playIcon.classList.add("show");
-   if(!stay){iconTimer=setTimeout(()=>playIcon.classList.remove("show"),500)}
-  }
+  video.addEventListener("loadedmetadata",()=>{
+   seek.disabled=false;
+   duration.textContent=formatTime(video.duration);
+   if(!fitContain&&video.videoWidth>video.videoHeight)item.classList.add("fit-contain");
+   updateSeekUI();
+  });
+  video.addEventListener("durationchange",updateSeekUI);
+  video.addEventListener("timeupdate",updateSeekUI);
+  video.addEventListener("waiting",()=>item.classList.add("buffering"));
+  video.addEventListener("seeking",()=>item.classList.add("buffering"));
+  video.addEventListener("playing",()=>{
+   item.classList.remove("buffering");
+   if(!item.classList.contains("hide-details"))showDetailsTemporarily(item);
+  });
+  video.addEventListener("canplay",()=>item.classList.remove("buffering"));
 
-  function flashSeekIndicator(el){
-   rewindInd.classList.remove("show");
-   forwardInd.classList.remove("show");
-   el.classList.add("show");
-   clearTimeout(seekIndTimer);
-   seekIndTimer=setTimeout(()=>el.classList.remove("show"),500);
-  }
-
-  function togglePlayPause(){
-   if(video.paused){
-    video.play().catch(()=>{});
-    flashPlayIcon("❚❚",false);
+  video.addEventListener("ended",()=>{
+   if(autoNext&&idx+1<items.length){
+    items[idx+1].scrollIntoView({behavior:"smooth"});
    }else{
-    video.pause();
-    flashPlayIcon("▶",true);
+    video.currentTime=0;
+    tryPlayVideo(video);
    }
-  }
+  });
 
-  function handleDoubleTap(e){
-   const rect=video.getBoundingClientRect();
-   const tapX=(typeof e.clientX==="number"?e.clientX:rect.left+rect.width/2)-rect.left;
-   if(tapX>rect.width/2){
-    const maxT=Number.isFinite(video.duration)&&video.duration>0?video.duration:video.currentTime+5;
-    video.currentTime=Math.min(maxT,video.currentTime+5);
-    flashSeekIndicator(forwardInd);
-   }else{
-    video.currentTime=Math.max(0,video.currentTime-5);
-    flashSeekIndicator(rewindInd);
-   }
+  seek.addEventListener("input",e=>{
+   e.stopPropagation();
    if(Number.isFinite(video.duration)&&video.duration>0){
+    const pct=Number(seek.value)/10;
+    video.currentTime=(pct/100)*video.duration;
     current.textContent=formatTime(video.currentTime);
-    seek.value=String(Math.round(video.currentTime/video.duration*1000));
+    seek.style.setProperty("--progress",pct+"%");
    }
-  }
+  });
 
-  video.addEventListener("click",e=>{
-   const now=Date.now(),diff=now-lastTapTime;
-   if(diff>0&&diff<300){
+  tapLayer.addEventListener("click",e=>{
+   const now=Date.now();
+   if(now-lastTap<260){
     clearTimeout(tapTimer);
-    tapTimer=null;
-    lastTapTime=now;
-    handleDoubleTap(e);
-   }else{
-    lastTapTime=now;
-    tapTimer=setTimeout(()=>{togglePlayPause();tapTimer=null},280);
+    lastTap=0;
+    spawnHeart(item,e.clientX,e.clientY);
+    showDetailsTemporarily(item);
+    const likeBtn=item.querySelector("[data-like]");
+    if(likeBtn&&!likeBtn.classList.contains("liked"))toggleLike(Number(item.dataset.id),likeBtn);
+    return;
    }
+   lastTap=now;
+   tapTimer=setTimeout(()=>{
+    if(video.paused){
+     tryPlayVideo(video);
+     flashIndicator("▶",false);
+     showDetailsTemporarily(item);
+    }else{
+     video.pause();
+     flashIndicator("❚❚",true);
+     if(item._hideTimer)clearTimeout(item._hideTimer);
+     item.classList.remove("hide-details");
+    }
+   },240);
   });
-
-  video.addEventListener("play",()=>{if(playIcon.textContent==="▶")playIcon.classList.remove("show")});
-  video.addEventListener("loadedmetadata",()=>{seek.disabled=false;duration.textContent=formatTime(video.duration);update()});
-  video.addEventListener("durationchange",update);
-  video.addEventListener("timeupdate",update);
-
-  seek.addEventListener("pointerdown",()=>{isSeeking=true});
-  seek.addEventListener("touchstart",()=>{isSeeking=true},{passive:true});
-  seek.addEventListener("input",()=>{
-   if(Number.isFinite(video.duration)&&video.duration>0){
-    video.currentTime=Number(seek.value)/1000*video.duration;
-    current.textContent=formatTime(video.currentTime);
-   }
-  });
-  seek.addEventListener("change",()=>{isSeeking=false});
-  seek.addEventListener("pointerup",()=>{isSeeking=false});
-  seek.addEventListener("touchend",()=>{isSeeking=false});
  });
+}
+function spawnHeart(container,x,y){
+ const rect=container.getBoundingClientRect();
+ const h=document.createElement("div");
+ h.className="heart-burst";
+ h.textContent="♥";
+ h.style.left=(x-rect.left)+"px";
+ h.style.top=(y-rect.top)+"px";
+ container.appendChild(h);
+ setTimeout(()=>h.remove(),760);
 }
 function observeShortVideos(){
  if(shortObserver)shortObserver.disconnect();
- shortObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{const video=entry.target.querySelector("video");if(!video)return;if(entry.isIntersecting&&entry.intersectionRatio>=.65){activeShortId=Number(entry.target.dataset.id);video.muted=isMuted;video.play().catch(()=>{})}else video.pause()}),{threshold:[0,.65,1]});
+ shortObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+  const video=entry.target.querySelector("video");
+  const indicator=entry.target.querySelector(".center-indicator");
+  if(!video)return;
+  if(entry.isIntersecting&&entry.intersectionRatio>=.65){
+   const idx=Number(entry.target.dataset.index||0);
+   updatePlayerHeader(idx);
+   if(indicator)indicator.classList.remove("visible");
+   showDetailsTemporarily(entry.target);
+   tryPlayVideo(video);
+  }else{
+   video.pause();
+   if(entry.target._hideTimer)clearTimeout(entry.target._hideTimer);
+   entry.target.classList.remove("hide-details");
+  }
+ }),{threshold:[0,.65,1]});
  document.querySelectorAll("#shortFeed .short-item").forEach(item=>shortObserver.observe(item));
 }
-function toggleShortMute(){isMuted=!isMuted;document.getElementById("muteBtn").textContent=isMuted?"🔇":"🔊";document.querySelectorAll("#shortFeed .short-video").forEach(v=>v.muted=isMuted)}
-function backToEpisodes(){document.querySelectorAll("#shortFeed .short-video").forEach(v=>v.pause());document.getElementById("shortPlayer").classList.remove("show");document.getElementById("episodePage").style.display="block"}
-function backToSeries(){document.querySelectorAll("#shortFeed .short-video").forEach(v=>v.pause());document.getElementById("shortPlayer").classList.remove("show");document.getElementById("episodePage").style.display="none";document.getElementById("shortLibrary").style.display="block"}
-function closeShorts(){document.querySelectorAll("#shortFeed .short-video").forEach(v=>v.pause());document.getElementById("shortsViewer").classList.remove("open");document.body.style.overflow="";document.getElementById("shortPlayer").classList.remove("show");document.getElementById("episodePage").style.display="none";document.getElementById("shortLibrary").style.display="block"}
-async function openShorts(button){setActive(button);document.getElementById("shortsViewer").classList.add("open");document.body.style.overflow="hidden";if(!shortDramas.length)await loadShortDramas();else renderSeriesLibrary()}
+function toggleShortMute(){
+ isMuted=!isMuted;
+ updateSpeakerUI();
+ document.querySelectorAll("#shortFeed .short-video").forEach(v=>v.muted=isMuted);
+ showToast(isMuted?"Sound muted":"Sound on");
+}
+function cycleSpeed(){
+ const i=(speeds.indexOf(playbackRate)+1)%speeds.length;
+ playbackRate=speeds[i];
+ document.getElementById("speedBtn").textContent=playbackRate+"x";
+ document.querySelectorAll("#shortFeed .short-video").forEach(v=>v.playbackRate=playbackRate);
+ showToast("Speed: "+playbackRate+"x");
+}
+function toggleAutoNext(){
+ autoNext=!autoNext;
+ document.getElementById("autoNextBtn").classList.toggle("active",autoNext);
+ showToast(autoNext?"Auto-Next ON":"Auto-Next OFF (Loop)");
+}
+function toggleFitMode(){
+ fitContain=!fitContain;
+ document.getElementById("fitBtn").textContent=fitContain?"Fit":"Fill";
+ document.querySelectorAll("#shortFeed .short-item").forEach(el=>el.classList.toggle("fit-contain",fitContain));
+ showToast(fitContain?"Fit to screen":"Fill fullscreen");
+}
+function toggleFullscreen(){
+ const viewer=document.getElementById("shortsViewer");
+ if(!document.fullscreenElement){
+  if(viewer.requestFullscreen)viewer.requestFullscreen().catch(()=>{});
+  else if(viewer.webkitRequestFullscreen)viewer.webkitRequestFullscreen();
+  else{
+   const activeVideo=document.querySelectorAll("#shortFeed .short-video")[activeEpIndex];
+   if(activeVideo&&activeVideo.webkitEnterFullscreen)activeVideo.webkitEnterFullscreen();
+  }
+ }else{
+  if(document.exitFullscreen)document.exitFullscreen();
+ }
+}
+document.addEventListener("fullscreenchange",updateFullscreenUI);
 
-/* SHORT DRAMA LIKES AND COMMENTS */
+function openEpisodeDrawer(){
+ if(!currentEpisodes.length)return;
+ document.getElementById("drawerTitle").textContent=(selectedSeries?selectedSeries.title:"Episodes")+" ("+currentEpisodes.length+")";
+ document.getElementById("drawerGrid").innerHTML=currentEpisodes.map((ep,i)=>`<button class="drawer-ep-btn ${i===activeEpIndex?"active":""}" onclick="jumpToEpisode(${i})">${escapeHTML(ep.episode||"Ep "+(i+1))}</button>`).join("");
+ document.getElementById("epDrawer").classList.add("open");
+}
+function closeEpisodeDrawer(){document.getElementById("epDrawer").classList.remove("open")}
+function jumpToEpisode(idx){
+ closeEpisodeDrawer();
+ const items=document.querySelectorAll("#shortFeed .short-item");
+ if(items[idx])items[idx].scrollIntoView({behavior:"smooth"});
+}
+
+function backToEpisodes(){
+ if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+ if(shortObserver)shortObserver.disconnect();
+ document.querySelectorAll("#shortFeed .short-item").forEach(el=>{if(el._hideTimer)clearTimeout(el._hideTimer)});
+ document.querySelectorAll("#shortFeed .short-video").forEach(v=>v.pause());
+ document.getElementById("shortPlayer").classList.remove("show");
+ document.body.classList.remove("short-video-open");
+ document.getElementById("episodePage").style.display="block";
+ closeEpisodeDrawer();
+ closeComments();
+}
+function backToSeries(){
+ if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+ if(shortObserver)shortObserver.disconnect();
+ document.querySelectorAll("#shortFeed .short-item").forEach(el=>{if(el._hideTimer)clearTimeout(el._hideTimer)});
+ document.querySelectorAll("#shortFeed .short-video").forEach(v=>v.pause());
+ document.getElementById("shortPlayer").classList.remove("show");
+ document.body.classList.remove("short-video-open");
+ document.getElementById("episodePage").style.display="none";
+ document.getElementById("shortLibrary").style.display="block";
+ closeEpisodeDrawer();
+ closeComments();
+}
+function closeShorts(){
+ if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+ if(shortObserver)shortObserver.disconnect();
+ document.querySelectorAll("#shortFeed .short-item").forEach(el=>{if(el._hideTimer)clearTimeout(el._hideTimer)});
+ document.querySelectorAll("#shortFeed .short-video").forEach(v=>v.pause());
+ document.getElementById("shortsViewer").classList.remove("open");
+ document.body.classList.remove("shorts-open","short-video-open");
+ document.getElementById("shortPlayer").classList.remove("show");
+ document.getElementById("episodePage").style.display="none";
+ document.getElementById("shortLibrary").style.display="block";
+ closeEpisodeDrawer();
+ closeComments();
+}
+async function openShorts(button){
+ setActive(button);
+ document.body.classList.remove("short-video-open");
+ document.getElementById("shortsViewer").classList.add("open");
+ document.body.classList.add("shorts-open");
+ if(!shortDramas.length)await loadShortDramas();
+ else renderSeriesLibrary();
+}
+
+/* SHORT DRAMA LIKES, COMMENTS & SHARE */
 async function refreshShortCounts(id){
  const [likes,comments,mine]=await Promise.all([
   db.from("short_drama_likes").select("id",{count:"exact",head:true}).eq("short_drama_id",id),
@@ -447,15 +974,20 @@ async function refreshShortCounts(id){
   db.from("short_drama_likes").select("id").eq("short_drama_id",id).eq("visitor_id",visitorId).maybeSingle()
  ]);
  const item=document.querySelector(`.short-item[data-id="${id}"]`);if(!item)return;
- item.querySelector(".like-count").textContent=likes.count||0;item.querySelector(".comment-count").textContent=comments.count||0;
- const btn=item.querySelector("[data-like]");btn.classList.toggle("liked",!!mine.data);btn.querySelector(".action-icon").textContent=mine.data?"♥":"♡";
+ item.querySelector(".like-count").textContent=likes.count||0;
+ item.querySelector(".comment-count").textContent=comments.count||0;
+ const btn=item.querySelector("[data-like]");
+ btn.classList.toggle("liked",!!mine.data);
+ btn.querySelector(".action-icon").innerHTML=mine.data?HEART_FILLED_SVG:HEART_OUTLINE_SVG;
 }
 async function toggleLike(id,button){
  button.disabled=true;
  const {data:existing,error}=await db.from("short_drama_likes").select("id").eq("short_drama_id",id).eq("visitor_id",visitorId).maybeSingle();
- if(error){alert("Like system error. Please try again.");button.disabled=false;return}
+ if(error){showToast("Like system error.");button.disabled=false;return}
  const result=existing?await db.from("short_drama_likes").delete().eq("id",existing.id):await db.from("short_drama_likes").insert({short_drama_id:id,visitor_id:visitorId});
- if(result.error)alert("Could not update like. Please try again.");await refreshShortCounts(id);button.disabled=false;
+ if(result.error)showToast("Could not update like.");
+ await refreshShortCounts(id);
+ button.disabled=false;
 }
 function openComments(id){activeShortId=id;document.getElementById("commentsPanel").classList.add("open");loadComments(id)}
 function closeComments(){document.getElementById("commentsPanel").classList.remove("open")}
@@ -466,33 +998,85 @@ async function loadComments(id){
  if(!data||!data.length){list.innerHTML="<p style='color:#aaa'>No comments yet. Be the first!</p>";return}
  list.innerHTML=data.map(c=>`<div class="comment-item"><strong>${escapeHTML(c.username||"Viewer")}</strong><p>${escapeHTML(c.comment)}</p></div>`).join("");
 }
-async function sendComment(event){
- event.preventDefault();const name=document.getElementById("commentName").value.trim()||"Viewer",comment=document.getElementById("commentText").value.trim();if(!comment||!activeShortId)return;
- const submit=event.submitter;if(submit)submit.disabled=true;
- const {error}=await db.from("short_drama_comments").insert({short_drama_id:activeShortId,visitor_id:visitorId,username:name,comment});
- if(error){alert("Comment could not be sent. Please try again.");console.error(error)}else{document.getElementById("commentText").value="";await loadComments(activeShortId);await refreshShortCounts(activeShortId)}
- if(submit)submit.disabled=false;
+async function sendComment(e){
+ e.preventDefault();
+ if(!activeShortId)return;
+ const nameEl=document.getElementById("commentName"),textEl=document.getElementById("commentText");
+ const username=nameEl.value.trim()||"Viewer",comment=textEl.value.trim();
+ if(!comment)return;
+ textEl.disabled=true;
+ const {error}=await db.from("short_drama_comments").insert({short_drama_id:activeShortId,username,comment});
+ textEl.disabled=false;
+ if(error){showToast("Could not post comment.");return}
+ textEl.value="";
+ await Promise.all([loadComments(activeShortId),refreshShortCounts(activeShortId)]);
 }
 async function shareShort(id){
- const d=shortDramas.find(x=>Number(x.id)===Number(id));if(!d)return;
- const shareData={title:d.title||"DREAM DRAMA",text:(d.title||"Short Drama")+" "+safeText(d.episode),url:window.location.href};
- try{if(navigator.share)await navigator.share(shareData);else if(navigator.clipboard){await navigator.clipboard.writeText(shareData.url);alert("Link copied!")}else prompt("Copy this link:",shareData.url)}catch(e){if(e.name!=="AbortError")console.error(e)}
+ const ep=currentEpisodes.find(x=>Number(x.id)===Number(id));
+ const shareTitle=ep?`${ep.title} - ${ep.episode||"Short Drama"}`:"DREAM DRAMA";
+ if(navigator.share){
+  try{await navigator.share({title:shareTitle,text:`Watch ${shareTitle} on DREAM DRAMA!`,url:location.href});return}catch(e){}
+ }
+ try{
+  await navigator.clipboard.writeText(location.href);
+  showToast("Link copied to clipboard!");
+ }catch(e){
+  showToast("Share: "+location.href);
+ }
 }
 
 /* NAVIGATION */
-function setActive(button){document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.remove("active"));if(button)button.classList.add("active")}
-function goHome(button){setActive(button);closeShorts();document.querySelector(".hero").style.display="flex";document.getElementById("dramas").style.display="block";document.getElementById("moviesSection").style.display="none";window.scrollTo({top:0,behavior:"smooth"})}
-function goDramas(button){setActive(button);closeShorts();document.querySelector(".hero").style.display="none";document.getElementById("dramas").style.display="block";document.getElementById("moviesSection").style.display="none";document.getElementById("dramas").scrollIntoView({behavior:"smooth"})}
-function goMovies(button){setActive(button);closeShorts();document.querySelector(".hero").style.display="none";document.getElementById("dramas").style.display="none";document.getElementById("moviesSection").style.display="block";window.scrollTo({top:0,behavior:"smooth"});if(!allMovies.length)loadMovies();else renderMovies()}
-function goSearch(button){setActive(button);closeShorts();document.querySelector(".hero").style.display="none";document.getElementById("moviesSection").style.display="none";document.getElementById("dramas").style.display="block";document.getElementById("dramas").scrollIntoView({behavior:"smooth"});document.getElementById("searchInput").focus()}
-function goDramasFromHeader(){closeMenu();goDramas(null)}
-function goMoviesFromHeader(){closeMenu();goMovies(null)}
+function setActive(button){
+ if(!button)return;
+ document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+}
 function toggleMenu(){document.getElementById("mainNav").classList.toggle("open")}
 function closeMenu(){document.getElementById("mainNav").classList.remove("open")}
+function goHome(button){
+ closeShorts();
+ document.getElementById("home").style.display="flex";
+ document.getElementById("dramas").style.display="block";
+ document.getElementById("moviesSection").style.display="none";
+ window.scrollTo({top:0,behavior:"smooth"});
+ setActive(button);
+}
+function goDramas(button){
+ closeShorts();
+ document.getElementById("home").style.display="flex";
+ document.getElementById("dramas").style.display="block";
+ document.getElementById("moviesSection").style.display="none";
+ document.getElementById("dramas").scrollIntoView({behavior:"smooth"});
+ setActive(button);
+}
+function goDramasFromHeader(){
+ closeMenu();
+ goDramas(document.querySelectorAll(".bottom-nav button")[1]);
+}
+function goMovies(button){
+ closeShorts();
+ document.getElementById("home").style.display="none";
+ document.getElementById("dramas").style.display="none";
+ document.getElementById("moviesSection").style.display="block";
+ window.scrollTo({top:0,behavior:"smooth"});
+ setActive(button);
+ if(!allMovies.length)loadMovies();
+}
+function goMoviesFromHeader(){
+ closeMenu();
+ goMovies(document.querySelectorAll(".bottom-nav button")[2]);
+}
+function goSearch(button){
+ closeShorts();
+ const moviesOpen=document.getElementById("moviesSection").style.display==="block";
+ const input=document.getElementById(moviesOpen?"movieSearch":"searchInput");
+ input.scrollIntoView({behavior:"smooth",block:"center"});
+ setTimeout(()=>input.focus(),300);
+ setActive(button);
+}
 
-/* START */
-loadDramas();loadShortDramas();loadMovies();
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/dream-drama/sw.js").catch(e=>console.log(e)))}
+loadDramas();
+loadMovies();
 </script>
 </body>
 </html>
