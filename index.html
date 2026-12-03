@@ -48,6 +48,88 @@ header nav{display:flex;gap:24px}header nav a{font-size:14px;color:#ddd}
 .detail-actions{display:flex;gap:10px;flex-wrap:wrap}.detail-actions a{display:inline-block;padding:11px 17px;border-radius:7px;background:var(--red);font-size:13px;font-weight:bold}
 .detail-actions a.download{background:#303746}
 
+/* APP DOWNLOAD POPUP (JUST LIKE IMAGE) */
+.app-popup-overlay{
+ position:fixed;inset:0;z-index:450;
+ background:rgba(0,0,0,.48);
+ backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+ display:none;align-items:flex-end;justify-content:center;
+}
+.app-popup-overlay.show{display:flex;animation:overlayFade .22s ease forwards}
+.app-popup-sheet{
+ width:100%;max-width:500px;
+ background:rgba(246,248,252,.97);
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+ border-radius:22px 22px 0 0;
+ padding:20px 18px calc(22px + env(safe-area-inset-bottom));
+ position:relative;
+ box-shadow:0 -10px 35px rgba(0,0,0,.45);
+ color:#1a202c;
+}
+.app-popup-overlay.show .app-popup-sheet{
+ animation:sheetSlideUp .3s cubic-bezier(.22,1,.36,1) forwards;
+}
+@keyframes overlayFade{from{opacity:0}to{opacity:1}}
+@keyframes sheetSlideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.app-popup-close{
+ position:absolute;top:12px;right:14px;
+ width:30px;height:30px;border-radius:50%;
+ border:0;background:rgba(130,136,148,.88);color:#fff;
+ font-size:19px;line-height:1;display:grid;place-items:center;
+}
+.app-popup-top{
+ display:flex;align-items:center;gap:14px;padding-right:36px;
+}
+.app-popup-icon{
+ width:56px;height:56px;border-radius:13px;object-fit:cover;flex-shrink:0;
+ box-shadow:0 4px 12px rgba(0,0,0,.22);border:2px solid #f59e0b;background:#090b12;
+}
+.app-popup-icon-fallback{
+ width:56px;height:56px;border-radius:13px;flex-shrink:0;
+ background:linear-gradient(135deg,#e50914,#990009);border:2px solid #f59e0b;
+ color:#fff;font-weight:900;font-size:17px;display:none;place-items:center;
+ box-shadow:0 4px 12px rgba(0,0,0,.22);letter-spacing:1px;
+}
+.app-popup-title{
+ font-size:16px;font-weight:800;color:#f59e0b;line-height:1.35;
+}
+.app-popup-divider{
+ height:1px;background:#d6dce5;margin:15px 0 13px;
+}
+.app-popup-browser-wrap{text-align:center;margin-bottom:20px}
+.app-popup-browser-btn{
+ background:none;border:0;color:#0ea5e9;font-size:17px;font-weight:600;
+ text-decoration:underline;text-underline-offset:3px;
+}
+.app-popup-actions{
+ display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+.app-btn-wrap{position:relative}
+.app-benefit-badge{
+ position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+ background:#e84c3d;color:#fff;font-size:10.5px;font-weight:700;
+ padding:3px 10px;border-radius:99px;white-space:nowrap;
+ box-shadow:0 2px 6px rgba(232,76,61,.4);z-index:2;pointer-events:none;
+}
+.app-benefit-badge::after{
+ content:"";position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);
+ border-left:5px solid transparent;border-right:5px solid transparent;border-top:5px solid #e84c3d;
+}
+.app-dl-btn{
+ width:100%;height:46px;border-radius:10px;
+ display:flex;align-items:center;justify-content:center;gap:8px;
+ font-size:14px;font-weight:700;transition:transform .15s;
+}
+.app-dl-btn:active{transform:scale(.97)}
+.app-dl-btn svg{width:21px;height:21px;flex-shrink:0}
+.app-dl-primary{
+ background:#1692ff;color:#fff;border:0;
+ box-shadow:0 4px 14px rgba(22,146,255,.35);
+}
+.app-dl-outline{
+ background:#fff;color:#1692ff;border:1.5px solid #5eb5ff;
+}
+
 /* SHORT DRAMA VIEWER & FULL-SCREEN VIDEO PLAYER */
 #shortsViewer{
  display:none;position:fixed;inset:0;width:100%;height:100vh;height:100dvh;
@@ -273,7 +355,7 @@ header nav{display:flex;gap:24px}header nav a{font-size:14px;color:#ddd}
  position:fixed;top:72px;left:50%;transform:translateX(-50%) translateY(-12px);
  background:rgba(20,25,38,.94);color:#fff;padding:9px 16px;border-radius:20px;
  font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.15);
- z-index:400;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;
+ z-index:500;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
@@ -365,8 +447,8 @@ footer{text-align:center;padding:30px 10px;color:#777;font-size:12px;border-top:
 </section>
 
 <main class="container" id="dramas">
- <h2 class="section-title">Explore <span>Dramas</span></h2>
- <div class="search-wrap"><input id="searchInput" type="search" placeholder="Search dramas..." oninput="renderDramas()"></div>
+ <h2 class="section-title" id="exploreTitle">Explore <span>Dramas & Movies</span></h2>
+ <div class="search-wrap"><input id="searchInput" type="search" placeholder="Search dramas & movies..." oninput="renderDramas()"></div>
  <div class="filters" id="categoryFilters"><button class="filter-btn active" onclick="setCategory('All',this)">All</button></div>
  <div class="filters" id="languageFilters">
   <button class="filter-btn active" onclick="setLanguage('All',this)">All Languages</button>
@@ -376,7 +458,7 @@ footer{text-align:center;padding:30px 10px;color:#777;font-size:12px;border-top:
   <button class="filter-btn" onclick="setLanguage('Dual Audio',this)">Dual Audio</button>
   <button class="filter-btn" onclick="setLanguage('English',this)">English</button>
  </div>
- <div class="drama-grid" id="dramaGrid"><div class="empty">Loading dramas...</div></div>
+ <div class="drama-grid" id="dramaGrid"><div class="empty">Loading dramas & movies...</div></div>
 </main>
 
 <main class="container" id="moviesSection" style="display:none">
@@ -398,6 +480,35 @@ footer{text-align:center;padding:30px 10px;color:#777;font-size:12px;border-top:
 
 <div class="modal" id="detailsModal" onclick="if(event.target===this)closeDetails()">
  <div class="modal-box"><button class="close-modal" onclick="closeDetails()">×</button><div id="detailsContent"></div></div>
+</div>
+
+<!-- APP DOWNLOAD POPUP -->
+<div class="app-popup-overlay" id="appDownloadPopup" onclick="if(event.target===this)closeAppPopup()">
+ <div class="app-popup-sheet" role="dialog" aria-modal="true" aria-label="App Download">
+  <button class="app-popup-close" onclick="closeAppPopup()" aria-label="Close">×</button>
+  <div class="app-popup-top">
+   <img class="app-popup-icon" src="/dream-drama/icon-192.png" alt="DREAM DRAMA" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+   <div class="app-popup-icon-fallback">DD</div>
+   <div class="app-popup-title">DREAM DRAMA APP ডাউনলোড করুন</div>
+  </div>
+  <div class="app-popup-divider"></div>
+  <div class="app-popup-browser-wrap">
+   <button class="app-popup-browser-btn" onclick="closeAppPopup()">Keep using the browser</button>
+  </div>
+  <div class="app-popup-actions">
+   <div class="app-btn-wrap">
+    <span class="app-benefit-badge">Enjoy more benefits!</span>
+    <button class="app-dl-btn app-dl-primary" onclick="downloadNativeApp()">
+     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85l1.84 3.18C4.83 10.75 3.68 12.64 3.5 14.8h17c-.18-2.16-1.33-4.05-2.9-5.32zM9 12.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm6 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM5 15.8v4.7c0 .83.67 1.5 1.5 1.5S8 21.33 8 20.5v-4.7H5zm11 0v4.7c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-4.7h-3z"/></svg>
+     <span>APP</span>
+    </button>
+   </div>
+   <button class="app-dl-btn app-dl-outline" onclick="installWebApp()">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85l1.84 3.18C4.83 10.75 3.68 12.64 3.5 14.8h17c-.18-2.16-1.33-4.05-2.9-5.32zM9 12.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm6 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM5 15.8v4.7c0 .83.67 1.5 1.5 1.5S8 21.33 8 20.5v-4.7H5zm11 0v4.7c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-4.7h-3z"/></svg>
+    <span>WEB-APP</span>
+   </button>
+  </div>
+ </div>
 </div>
 
 <!-- SHORT DRAMA VIEWER -->
@@ -518,6 +629,9 @@ const SUPABASE_URL="https://ttvtynwgallibtwwjsyq.supabase.co";
 const SUPABASE_KEY="sb_publishable_HFoXIAa_n_c3dw2qZPT7Pw_OOwk-XxB";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+/* আপনার .apk অ্যাপের ডাউনলোড লিংক থাকলে নিচের কোটেশনের ভেতর দিন */
+const APP_DOWNLOAD_URL="";
+
 /* PREMIUM SVG ICONS */
 const SPEAKER_ON_SVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.25"/><path class="wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path class="wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
 const SPEAKER_OFF_SVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.2"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>`;
@@ -529,10 +643,11 @@ const COMMENT_SVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const EPISODES_SVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>`;
 const SHARE_SVG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`;
 
-let allDramas=[],selectedCategory="All",selectedLanguage="All";
+let allDramas=[],selectedCategory="All",selectedLanguage="All",homeFeedMode="all";
 let allMovies=[],selectedMovieCategory="All",selectedMovieLanguage="All";
 let shortDramas=[],shortSeries=[],selectedSeries=null,currentEpisodes=[],activeShortId=null,activeEpIndex=0;
 let isMuted=false,autoNext=true,fitContain=false,playbackRate=1,shortObserver=null,toastTimer=null;
+let deferredInstallPrompt=null;
 const speeds=[1,1.25,1.5,2];
 
 let visitorId=localStorage.getItem("dream_drama_visitor_id");
@@ -544,7 +659,7 @@ function getLanguages(v){return Array.isArray(v)?v.join(", "):safeText(v)}
 function formatTime(seconds){if(!Number.isFinite(seconds))return "0:00";return Math.floor(seconds/60)+":"+String(Math.floor(seconds%60)).padStart(2,"0")}
 function showToast(msg){
  const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
- clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2000);
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400);
 }
 function updateSpeakerUI(){
  const btn=document.getElementById("muteBtn");
@@ -556,6 +671,51 @@ function updateSpeakerUI(){
 function updateFullscreenUI(){
  const fsBtn=document.getElementById("fsBtn");
  if(fsBtn)fsBtn.innerHTML=document.fullscreenElement?FS_EXIT_SVG:FS_ENTER_SVG;
+}
+
+/* APP DOWNLOAD POPUP LOGIC */
+window.addEventListener("beforeinstallprompt",e=>{
+ e.preventDefault();
+ deferredInstallPrompt=e;
+});
+function showAppPopup(){
+ const isStandalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+ if(isStandalone)return;
+ const popup=document.getElementById("appDownloadPopup");
+ if(popup)popup.classList.add("show");
+}
+function closeAppPopup(){
+ const popup=document.getElementById("appDownloadPopup");
+ if(popup)popup.classList.remove("show");
+}
+function downloadNativeApp(){
+ if(APP_DOWNLOAD_URL){
+  const a=document.createElement("a");
+  a.href=APP_DOWNLOAD_URL;
+  a.target="_blank";
+  a.rel="noopener";
+  a.setAttribute("download","DREAM-DRAMA.apk");
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  closeAppPopup();
+  return;
+ }
+ installWebApp();
+}
+async function installWebApp(){
+ if(deferredInstallPrompt){
+  deferredInstallPrompt.prompt();
+  const res=await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt=null;
+  if(res&&res.outcome==="accepted"){
+   showToast("Installing DREAM DRAMA Web-App...");
+   closeAppPopup();
+  }
+  return;
+ }
+ showToast("Browser menu (⋮) থেকে 'Add to Home screen / Install App' চাপুন");
+ closeAppPopup();
 }
 
 /* AUTO-HIDE TITLE & DESCRIPTION AFTER 5 SECONDS */
@@ -571,7 +731,7 @@ function showDetailsTemporarily(item){
  },5000);
 }
 
-/* DRAMAS */
+/* DRAMAS & COMBINED ALL VIEW */
 async function loadDramas(){
  const grid=document.getElementById("dramaGrid");
  try{
@@ -585,17 +745,68 @@ async function loadDramas(){
  }
 }
 function buildCategories(){
- const holder=document.getElementById("categoryFilters"),categories=[...new Set(allDramas.map(d=>d.category).filter(Boolean))];
- holder.innerHTML=`<button class="filter-btn active" onclick="setCategory('All',this)">All</button>`;
- categories.forEach(cat=>{const b=document.createElement("button");b.className="filter-btn";b.textContent=cat;b.onclick=()=>setCategory(cat,b);holder.appendChild(b)});
+ const holder=document.getElementById("categoryFilters");
+ const combined=[...allDramas,...allMovies];
+ const categories=[...new Set(combined.map(d=>d.category).filter(Boolean))];
+ holder.innerHTML=`<button class="filter-btn ${selectedCategory==="All"?"active":""}" onclick="setCategory('All',this)">All</button>`;
+ categories.forEach(cat=>{
+  const b=document.createElement("button");
+  b.className="filter-btn"+(selectedCategory===cat?" active":"");
+  b.textContent=cat;
+  b.onclick=()=>setCategory(cat,b);
+  holder.appendChild(b);
+ });
 }
-function setCategory(c,b){selectedCategory=c;document.querySelectorAll("#categoryFilters .filter-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderDramas()}
-function setLanguage(l,b){selectedLanguage=l;document.querySelectorAll("#languageFilters .filter-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderDramas()}
+function resetLanguageFilterUI(){
+ selectedLanguage="All";
+ const langBtns=document.querySelectorAll("#languageFilters .filter-btn");
+ langBtns.forEach((x,idx)=>x.classList.toggle("active",idx===0));
+}
+function setCategory(c,b){
+ selectedCategory=c;
+ if(c==="All"){
+  homeFeedMode="all";
+  resetLanguageFilterUI();
+ }
+ document.querySelectorAll("#categoryFilters .filter-btn").forEach(x=>x.classList.remove("active"));
+ if(b)b.classList.add("active");
+ renderDramas();
+}
+function setLanguage(l,b){
+ selectedLanguage=l;
+ document.querySelectorAll("#languageFilters .filter-btn").forEach(x=>x.classList.remove("active"));
+ if(b)b.classList.add("active");
+ renderDramas();
+}
 function renderDramas(){
  const term=document.getElementById("searchInput").value.trim().toLowerCase(),grid=document.getElementById("dramaGrid");
- const filtered=allDramas.filter(d=>safeText(d.title).toLowerCase().includes(term)&&(selectedCategory==="All"||safeText(d.category)===selectedCategory)&&(selectedLanguage==="All"||getLanguages(d.languages).toLowerCase().includes(selectedLanguage.toLowerCase())));
- if(!filtered.length){grid.innerHTML='<div class="empty">No dramas found.</div>';return}
- grid.innerHTML=filtered.map(d=>`<article class="drama-card"><div class="poster-wrap"><img src="${escapeHTML(d.poster_url||"")}" alt="${escapeHTML(d.title)}" loading="lazy"><span class="rating">⭐ ${escapeHTML(d.rating||"N/A")}</span></div><div class="card-info"><h3>${escapeHTML(d.title)}</h3><p>${escapeHTML(d.category||"Drama")}</p><button class="details-btn" onclick="showDetails(${Number(d.id)})">VIEW DETAILS</button></div></article>`).join("");
+ const titleEl=document.getElementById("exploreTitle");
+ const searchEl=document.getElementById("searchInput");
+
+ if(homeFeedMode==="all"){
+  titleEl.innerHTML='Explore <span>Dramas & Movies</span>';
+  searchEl.placeholder="Search dramas & movies...";
+ }else{
+  titleEl.innerHTML='Explore <span>Dramas</span>';
+  searchEl.placeholder="Search dramas...";
+ }
+
+ const sourceList=homeFeedMode==="all"
+  ?[...allDramas.map(d=>({...d,_itemType:"drama"})),...allMovies.map(m=>({...m,_itemType:"movie"}))]
+  :allDramas.map(d=>({...d,_itemType:"drama"}));
+
+ if(homeFeedMode==="all"){
+  sourceList.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+ }
+
+ const filtered=sourceList.filter(d=>safeText(d.title).toLowerCase().includes(term)&&(selectedCategory==="All"||safeText(d.category)===selectedCategory)&&(selectedLanguage==="All"||getLanguages(d.languages).toLowerCase().includes(selectedLanguage.toLowerCase())));
+ if(!filtered.length){grid.innerHTML='<div class="empty">No dramas or movies found.</div>';return}
+ grid.innerHTML=filtered.map(d=>{
+  const isMovie=d._itemType==="movie";
+  const fn=isMovie?`showMovieDetails(${Number(d.id)})`:`showDetails(${Number(d.id)})`;
+  const fallbackCat=isMovie?"Movie":"Drama";
+  return `<article class="drama-card"><div class="poster-wrap"><img src="${escapeHTML(d.poster_url||"")}" alt="${escapeHTML(d.title)}" loading="lazy"><span class="rating">⭐ ${escapeHTML(d.rating||"N/A")}</span></div><div class="card-info"><h3>${escapeHTML(d.title)}</h3><p>${escapeHTML(d.category||fallbackCat)}</p><button class="details-btn" onclick="${fn}">VIEW DETAILS</button></div></article>`;
+ }).join("");
 }
 function showDetails(id){
  const d=allDramas.find(x=>Number(x.id)===Number(id));if(!d)return;
@@ -614,6 +825,7 @@ async function loadMovies(){
   if(error){console.error("Movie load error:",error);grid.innerHTML='<div class="empty">Could not load movies. Please refresh.</div>';return}
   allMovies=data||[];
   buildMovieCategories();renderMovies();
+  buildCategories();renderDramas();
  }catch(e){
   console.error(e);
   grid.innerHTML='<div class="empty">Network error. Could not load movies.</div>';
@@ -624,7 +836,15 @@ function buildMovieCategories(){
  holder.innerHTML=`<button class="filter-btn active" onclick="setMovieCategory('All',this)">All</button>`;
  categories.forEach(cat=>{const b=document.createElement("button");b.className="filter-btn";b.textContent=cat;b.onclick=()=>setMovieCategory(cat,b);holder.appendChild(b)});
 }
-function setMovieCategory(c,b){selectedMovieCategory=c;document.querySelectorAll("#movieCategories .filter-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderMovies()}
+function setMovieCategory(c,b){
+ selectedMovieCategory=c;
+ if(c==="All"){
+  selectedMovieLanguage="All";
+  document.querySelectorAll("#movieLanguages .filter-btn").forEach((x,idx)=>x.classList.toggle("active",idx===0));
+ }
+ document.querySelectorAll("#movieCategories .filter-btn").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");renderMovies();
+}
 function setMovieLanguage(l,b){selectedMovieLanguage=l;document.querySelectorAll("#movieLanguages .filter-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderMovies()}
 function renderMovies(){
  const term=document.getElementById("movieSearch").value.trim().toLowerCase(),grid=document.getElementById("movieGrid");
@@ -1035,17 +1255,27 @@ function toggleMenu(){document.getElementById("mainNav").classList.toggle("open"
 function closeMenu(){document.getElementById("mainNav").classList.remove("open")}
 function goHome(button){
  closeShorts();
+ homeFeedMode="all";
+ selectedCategory="All";
+ resetLanguageFilterUI();
+ document.querySelectorAll("#categoryFilters .filter-btn").forEach((x,idx)=>x.classList.toggle("active",idx===0));
  document.getElementById("home").style.display="flex";
  document.getElementById("dramas").style.display="block";
  document.getElementById("moviesSection").style.display="none";
+ renderDramas();
  window.scrollTo({top:0,behavior:"smooth"});
  setActive(button);
 }
 function goDramas(button){
  closeShorts();
+ homeFeedMode="dramas";
+ selectedCategory="All";
+ resetLanguageFilterUI();
+ document.querySelectorAll("#categoryFilters .filter-btn").forEach((x,idx)=>x.classList.toggle("active",idx===0));
  document.getElementById("home").style.display="flex";
  document.getElementById("dramas").style.display="block";
  document.getElementById("moviesSection").style.display="none";
+ renderDramas();
  document.getElementById("dramas").scrollIntoView({behavior:"smooth"});
  setActive(button);
 }
@@ -1077,6 +1307,9 @@ function goSearch(button){
 
 loadDramas();
 loadMovies();
+window.addEventListener("DOMContentLoaded",()=>{
+ setTimeout(showAppPopup,350);
+});
 </script>
 </body>
 </html>
