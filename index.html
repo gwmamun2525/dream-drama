@@ -610,9 +610,9 @@ function closeDetails(){document.getElementById("detailsModal").classList.remove
 async function loadMovies(){
  const grid=document.getElementById("movieGrid");
  try{
-  const {data,error}=await db.from("dramas").select("*").order("id",{ascending:false});
+  const {data,error}=await db.from("movies").select("*").order("id",{ascending:false});
   if(error){console.error("Movie load error:",error);grid.innerHTML='<div class="empty">Could not load movies. Please refresh.</div>';return}
-  allMovies=(data||[]).filter(m=>safeText(m.category).toLowerCase().includes("movie"));
+  allMovies=data||[];
   buildMovieCategories();renderMovies();
  }catch(e){
   console.error(e);
